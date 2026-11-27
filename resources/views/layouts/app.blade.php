@@ -13,7 +13,8 @@
         const savedTheme = localStorage.getItem('royal-theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
 
-        if (localStorage.getItem('royal-sidebar') === 'collapsed' && window.innerWidth >= 1024) {
+        if (localStorage.getItem('royal-sidebar') === 'collapsed'
+            && window.innerWidth >= 1024) {
             document.documentElement.classList.add('sidebar-collapsed');
         }
     </script>
@@ -38,41 +39,36 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style type="text/tailwindcss">
-       
         :root {
-            --gold:#d6ad69;
-            --bg:#f8f5ee;
-            --surface:#fff;
-            --text:#111c18;
-            --muted:#777a73;
-            --border:#ded9cd;
+            --gold: #d6ad69;
+            --bg: #f8f5ee;
+            --surface: #fff;
+            --text: #111c18;
+            --muted: #777a73;
+            --border: #ded9cd;
         }
-
 
         [data-theme="dark"] {
-            --bg:#0c1511;
-            --surface:#16231c;
-            --text:#f5f2ea;
-            --muted:#aeb5ad;
-            --border:#2a3b31;
-            color-scheme:dark;
+            --bg: #0c1511;
+            --surface: #16231c;
+            --text: #f5f2ea;
+            --muted: #aeb5ad;
+            --border: #2a3b31;
+            color-scheme: dark;
         }
 
-        html{
-            scrollbar-width:none;
-        }
         @layer components {
             .surface {
                 @apply rounded-[18px] border bg-white dark:bg-[#16231c]
                 border-[#ded9cd] dark:border-[#2a3b31];
             }
 
-            .muted { color:var(--muted); }
-            .gold { color:var(--gold); }
+            .muted { color: var(--muted); }
+            .gold { color: var(--gold); }
 
             .admin-add-btn {
                 @apply rounded-xl px-4 py-2.5 font-bold text-[#111c18]
-                bg-[linear-gradient(135deg,#efd39a,#d6ad69_58%,#a17b41)]
+                bg-gradient-to-r from-[#efd39a] via-[#d6ad69] to-[#a17b41]
                 hover:-translate-y-0.5 transition;
             }
 
@@ -98,178 +94,154 @@
             }
         }
 
-        /* GLOBAL RESPONSIVE */
         html, body {
-            min-height:100%;
-            width:100%;
-            max-width:100%;
-            overflow-x:clip;
+            min-height: 100%;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
+            scrollbar-width: none;
         }
 
-        body {
-            min-height:100vh;
-        }
+        body { min-height: 100vh; }
 
-        /* MAIN LAYOUT */
         #adminMain {
-            min-height:100vh;
-            min-width:0;
-            display:flex;
-            flex-direction:column;
-            flex:1 1 auto;
+            min-height: 100vh;
+            min-width: 0;
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
         }
 
         #adminMain > .page-content {
-            flex:1 0 auto;
-            min-width:0;
-            width:100%;
+            flex: 1 0 auto;
+            min-width: 0;
+            width: 100%;
         }
 
         #adminMain footer {
-            margin-top:auto;
-            flex-shrink:0;
-            width:100%;
+            margin-top: auto;
+            flex-shrink: 0;
+            width: 100%;
         }
 
-        /* TABLE RESPONSIVE */
         .mobile-table,
         .overflow-x-auto {
-            width:100%;
-            max-width:100%;
-            overflow-x:auto;
-            -webkit-overflow-scrolling:touch;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
-        .mobile-table table {
-            min-width:650px;
-        }
-
-        table {
-            max-width:100%;
-        }
-
-        th, td {
-            white-space:nowrap;
-        }
-
-        img, video, svg {
-            max-width:100%;
-        }
+        .mobile-table table { min-width: 650px; }
+        table { max-width: 100%; }
+        th, td { white-space: nowrap; }
+        img, video, svg { max-width: 100%; }
 
         button, a {
-            -webkit-tap-highlight-color:transparent;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* MOBILE */
-        @media(max-width:640px) {
+        @media (max-width: 640px) {
             #adminMain {
-                width:100%;
-                margin-left:0;
+                width: 100%;
+                margin-left: 0;
             }
 
-            #adminMain > .page-content {
-                padding:12px;
-            }
-
-            .mobile-table table {
-                min-width:600px;
-            }
+            #adminMain > .page-content { padding: 12px; }
+            .mobile-table table { min-width: 600px; }
 
             th, td {
-                padding:9px 10px;
-                font-size:12px;
+                padding: 9px 10px;
+                font-size: 12px;
             }
         }
 
-        /* TABLET */
-        @media(min-width:641px) and (max-width:1023px) {
+        @media (min-width: 641px) and (max-width: 1023px) {
             #adminMain {
-                width:100%;
-                margin-left:0;
+                width: 100%;
+                margin-left: 0;
             }
         }
 
-        /* LAPTOP */
-        @media(min-width:1024px) {
+        @media (min-width: 1024px) {
             #adminMain {
-                margin-left:236px;
-                width:calc(100% - 236px);
+                margin-left: 236px;
+                width: calc(100% - 236px);
             }
 
             html.sidebar-collapsed #sidebar {
-                transform:translateX(-100%);
-                visibility:hidden;
+                transform: translateX(-100%);
+                visibility: hidden;
             }
 
             html.sidebar-collapsed #adminMain {
-                margin-left:0;
-                width:100%;
+                margin-left: 0;
+                width: 100%;
             }
         }
 
         .confirm-delete-dialog {
-            width:min(100% - 32px,420px);
-            border:1px solid rgba(220,53,69,.2);
-            border-radius:24px;
-            padding:26px;
-            color:var(--text);
-            background:var(--surface);
-            margin:auto;
+            width: min(100% - 32px, 420px);
+            border: 1px solid rgba(220,53,69,.2);
+            border-radius: 24px;
+            padding: 26px;
+            color: var(--text);
+            background: var(--surface);
+            margin: auto;
         }
 
         .confirm-delete-dialog::backdrop {
-            background:rgba(9,18,14,.68);
+            background: rgba(9,18,14,.68);
         }
     </style>
 
     @stack('styles')
 </head>
 
-<body class="min-h-screen w-full flex bg-[#f8f5ee] text-[#111c18]
-dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
+<body class="min-h-screen w-full flex bg-[#f8f5ee] text-[#111c18] dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
 
 @php
     $user = auth()->user();
 
     $navItems = [
-        ['admin.dashboard','admin.dashboard','fa-chart-pie','Dashboard'],
-        ['admin.reservations.index','admin.reservations.*','fa-calendar-check','Reservations'],
-        ['admin.menu-items.index','admin.menu-items.*','fa-utensils','Menu Items'],
-        ['admin.categories.index','admin.categories.*','fa-layer-group','Categories'],
-        ['admin.contacts.index','admin.contacts.*','fa-envelope','Contact Messages'],
-        ['admin.customers.index','admin.customers.*','fa-users','Customers'],
-        ['admin.orders.index','admin.orders.*','fa-receipt','Orders'],
-        ['admin.tables.index','admin.tables.*','fa-chair','Tables Management'],
-        ['admin.payments.index','admin.payments.*','fa-credit-card','Payments'],
-        ['admin.offers.index','admin.offers.*','fa-tags','Offers'],
-        ['admin.reviews.index','admin.reviews.*','fa-star','Reviews'],
-        ['admin.gallery.index','admin.gallery.*','fa-images','Gallery'],
-        ['admin.staff.index','admin.staff.*','fa-user-tie','Staff'],
-        ['admin.roles.index','admin.roles.*','fa-user-shield','Roles & Permissions'],
-        ['admin.reports.index','admin.reports.index','fa-chart-line','Reports'],
-        ['admin.notifications.index','admin.notifications.*','fa-bell','Notifications'],
-        ['admin.settings.index','admin.settings.*','fa-cog','Settings'],
+        ['admin.dashboard', 'admin.dashboard', 'fa-chart-pie', 'Dashboard'],
+        ['admin.reservations.index', 'admin.reservations.*', 'fa-calendar-check', 'Reservations'],
+        ['admin.menu-items.index', 'admin.menu-items.*', 'fa-utensils', 'Menu Items'],
+        ['admin.categories.index', 'admin.categories.*', 'fa-layer-group', 'Categories'],
+        ['admin.contacts.index', 'admin.contacts.*', 'fa-envelope', 'Contact Messages'],
+        ['admin.customers.index', 'admin.customers.*', 'fa-users', 'Customers'],
+        ['admin.orders.index', 'admin.orders.*', 'fa-receipt', 'Orders'],
+        ['admin.tables.index', 'admin.tables.*', 'fa-chair', 'Tables Management'],
+        ['admin.payments.index', 'admin.payments.*', 'fa-credit-card', 'Payments'],
+        ['admin.offers.index', 'admin.offers.*', 'fa-tags', 'Offers'],
+        ['admin.reviews.index', 'admin.reviews.*', 'fa-comments', 'Feedback Management'],
+        ['admin.gallery.index', 'admin.gallery.*', 'fa-images', 'Gallery'],
+        ['admin.staff.index', 'admin.staff.*', 'fa-user-tie', 'Staff'],
+        ['admin.roles.index', 'admin.roles.*', 'fa-user-shield', 'Roles & Permissions'],
+        ['admin.reports.index', 'admin.reports.index', 'fa-chart-line', 'Reports'],
+        ['admin.notifications.index', 'admin.notifications.*', 'fa-bell', 'Notifications'],
+        ['admin.settings.index', 'admin.settings.*', 'fa-cog', 'Settings'],
     ];
 @endphp
 
-{{-- MOBILE OVERLAY --}}
 <div id="overlay" onclick="closeSidebar()"
      class="hidden fixed inset-0 z-40 bg-black/60 lg:hidden"></div>
 
-{{-- SIDEBAR --}}
 <aside id="sidebar"
- class="fixed inset-y-0 left-0 z-50 w-[236px] max-w-[85vw]
- flex flex-col overflow-y-auto text-white
- -translate-x-full lg:translate-x-0 transition-transform duration-300
- bg-[linear-gradient(160deg,#1a2a22,#111c18_55%,#0c1511)]">
+    class="fixed inset-y-0 left-0 z-50 w-[236px] max-w-[85vw]
+    flex flex-col overflow-y-auto text-white
+    -translate-x-full lg:translate-x-0 transition-transform duration-300
+    bg-gradient-to-b from-[#1a2a22] via-[#111c18] to-[#0c1511]">
 
     <div class="flex items-center gap-3 px-4 py-4 border-b border-white/10">
         <span class="grid h-10 w-10 place-items-center border border-gold
-        font-display text-2xl text-gold">R</span>
+            font-display text-2xl text-gold">R</span>
 
         <div>
             <div class="font-display text-xl tracking-[2px]">ROYAL</div>
-            <small class="text-[8px] tracking-[3px] text-gold uppercase">Restaurant</small>
+            <small class="text-[8px] tracking-[3px] text-gold uppercase">
+                Restaurant
+            </small>
         </div>
 
         <button onclick="closeSidebar()" class="ml-auto lg:hidden">
@@ -282,20 +254,23 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
             Main Menu
         </p>
 
-        @foreach($navItems as [$routeName,$pattern,$icon,$label])
-            <a href="{{ route($routeName) }}"
-               onclick="closeSidebar()"
-               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs
-               font-semibold transition hover:bg-white/10
-               {{ request()->routeIs($pattern)
-                    ? 'bg-gold/20 text-white border border-gold/20'
-                    : 'text-[#b9c4bb] border border-transparent' }}">
+        @foreach($navItems as [$routeName, $pattern, $icon, $label])
+            @if(Route::has($routeName))
+                <a href="{{ route($routeName) }}"
+                   onclick="closeSidebar()"
+                   class="flex items-center gap-3 rounded-xl px-3 py-2.5
+                   text-xs font-semibold transition hover:bg-white/10
+                   {{ request()->routeIs($pattern)
+                        ? 'bg-gold/20 text-white border border-gold/20'
+                        : 'text-[#b9c4bb] border border-transparent' }}">
 
-                <span class="w-5 text-center">
-                    <i class="fas {{ $icon }}"></i>
-                </span>
-                <span>{{ $label }}</span>
-            </a>
+                    <span class="w-5 text-center">
+                        <i class="fas {{ $icon }}"></i>
+                    </span>
+
+                    <span>{{ $label }}</span>
+                </a>
+            @endif
         @endforeach
     </nav>
 
@@ -303,9 +278,9 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
         <a href="{{ route('profile.edit') }}"
            class="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10">
 
-            <span class="grid h-9 w-9 place-items-center rounded-lg bg-gold
-            text-[#111c18] font-bold">
-                {{ strtoupper(substr($user?->name ?? 'A',0,1)) }}
+            <span class="grid h-9 w-9 place-items-center rounded-lg
+                bg-gold text-[#111c18] font-bold">
+                {{ strtoupper(substr($user?->name ?? 'A', 0, 1)) }}
             </span>
 
             <span class="min-w-0">
@@ -326,32 +301,29 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit"
-            class="flex items-center gap-3 p-2 w-full text-xs text-red-300 hover:text-red-400">
+                class="flex items-center gap-3 p-2 w-full text-xs text-red-300 hover:text-red-400">
                 <i class="fas fa-sign-out-alt"></i> Logout
             </button>
         </form>
     </div>
 </aside>
 
-{{-- MAIN --}}
 <main id="adminMain"
- class="min-h-screen min-w-0 w-full flex-1 flex flex-col
- lg:ml-[236px] lg:w-[calc(100%-236px)] transition-all duration-300">
+    class="min-h-screen min-w-0 w-full flex-1 flex flex-col transition-all duration-300">
 
-    {{-- HEADER --}}
     <header class="sticky top-0 z-30 shrink-0 flex items-center justify-between
-    gap-3 px-3 sm:px-5 md:px-8 py-3 sm:py-4 border-b
-    bg-white dark:bg-[#16231c] border-[#ded9cd] dark:border-[#2a3b31]">
+        gap-3 px-3 sm:px-5 md:px-8 py-3 sm:py-4 border-b
+        bg-white dark:bg-[#16231c] border-[#ded9cd] dark:border-[#2a3b31]">
 
         <div class="flex items-center gap-3 min-w-0">
             <button id="sidebarToggle" onclick="toggleSidebar()"
-            class="h-10 w-10 shrink-0 rounded-xl bg-[#111c18] text-white">
+                class="h-10 w-10 shrink-0 rounded-xl bg-[#111c18] text-white">
                 <i id="sidebarToggleIcon" class="fas fa-bars"></i>
             </button>
 
             <div class="min-w-0">
                 <h2 class="font-extrabold text-base sm:text-2xl truncate">
-                    @yield('page-heading','Admin Overview')
+                    @yield('page-heading', 'Admin Overview')
                 </h2>
                 <p class="text-[11px] muted truncate">
                     Welcome back, {{ $user?->name ?? 'Admin' }}!
@@ -361,7 +333,7 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
 
         <div class="flex items-center gap-2 shrink-0">
             <button onclick="toggleTheme()"
-            class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
                 <i id="themeIcon" class="fas fa-moon"></i>
             </button>
 
@@ -370,40 +342,37 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
             </span>
 
             <button onclick="toggleFullscreen()"
-            class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
                 <i id="fullscreenIcon" class="fas fa-expand"></i>
             </button>
 
             <a href="{{ route('profile.edit') }}"
-            class="h-10 w-10 grid place-items-center rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 grid place-items-center rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
                 <i class="fas fa-user"></i>
             </a>
         </div>
     </header>
 
-    {{-- PAGE CONTENT --}}
     <div class="page-content flex-1 min-w-0 w-full p-3 sm:p-5 md:p-8">
         @yield('content')
     </div>
 
-    {{-- FOOTER --}}
     <footer class="mt-auto shrink-0 w-full px-4 py-5 sm:py-6
-    border-t border-[#ded9cd] dark:border-[#2a3b31]
-    text-center text-xs muted">
+        border-t border-[#ded9cd] dark:border-[#2a3b31]
+        text-center text-xs muted">
 
         © {{ date('Y') }}
         <span class="font-bold text-gold">Royal Restaurant</span>
         . All Rights Reserved.
-
     </footer>
 </main>
 
-{{-- DELETE CONFIRMATION --}}
 <dialog id="confirmDeleteDialog" class="confirm-delete-dialog">
     <div class="flex items-center gap-3">
         <div class="h-12 w-12 grid place-items-center rounded-xl bg-red-100 text-red-600">
             <i class="fas fa-trash-alt"></i>
         </div>
+
         <div>
             <p class="text-xs font-bold text-red-500">Confirm action</p>
             <h2 id="confirmDeleteTitle" class="font-extrabold text-xl">
@@ -420,18 +389,17 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
 
     <div class="flex justify-end gap-3 mt-7">
         <button onclick="closeDeleteDialog()"
-        class="rounded-xl border px-4 py-2 text-sm font-bold">
+            class="rounded-xl border px-4 py-2 text-sm font-bold">
             Cancel
         </button>
 
         <button onclick="confirmDelete()"
-        class="rounded-xl bg-red-600 text-white px-4 py-2 text-sm font-bold">
+            class="rounded-xl bg-red-600 text-white px-4 py-2 text-sm font-bold">
             Delete
         </button>
     </div>
 </dialog>
 
-{{-- JAVASCRIPT --}}
 <script>
     const root = document.documentElement;
     const sidebar = document.getElementById('sidebar');
@@ -487,7 +455,7 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
     function updateThemeIcon() {
         document.getElementById('themeIcon').className =
             root.getAttribute('data-theme') === 'dark'
-            ? 'fas fa-sun' : 'fas fa-moon';
+                ? 'fas fa-sun' : 'fas fa-moon';
     }
 
     async function toggleFullscreen() {
@@ -505,10 +473,9 @@ dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
     document.addEventListener('fullscreenchange', () => {
         document.getElementById('fullscreenIcon').className =
             document.fullscreenElement
-            ? 'fas fa-compress' : 'fas fa-expand';
+                ? 'fas fa-compress' : 'fas fa-expand';
     });
 
-    /* DELETE CONFIRMATION */
     document.addEventListener('submit', event => {
         const form = event.target.closest('form[data-confirm-delete]');
 

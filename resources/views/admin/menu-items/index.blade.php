@@ -15,6 +15,14 @@
     $btnView   = 'bg-gradient-to-br from-sky-400 to-blue-600 shadow-blue-500/30 hover:shadow-blue-500/40 focus-visible:ring-sky-400';
     $btnEdit   = 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/30 hover:shadow-orange-500/40 focus-visible:ring-amber-400';
     $btnDelete = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 hover:shadow-red-500/40 focus-visible:ring-red-400';
+
+    // Black-blue 3D card style (same as dashboard)
+    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    $statCards = [
+        ['Total',     $totalItems,     'fa-utensils',      'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
+        ['Available', $availableItems, 'fa-check-circle',  'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
+        ['Featured',  $featuredItems,  'fa-star',          'from-[#6366f1] via-[#14184d] to-[#030614]'],
+    ];
 @endphp
 
 <!-- PAGE INTRO -->
@@ -55,41 +63,26 @@
     </div>
 @endif
 
-<!-- STAT CARDS -->
+<!-- STAT CARDS (black-blue 3D) -->
 <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Total</p>
-            <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $totalItems }}</h3>
-        </div>
+    @foreach($statCards as [$label, $value, $icon, $gradient])
+        <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-3 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+            <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
+            <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
 
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-violet-400 to-[#6545c4] shadow-md shadow-[#6545c4]/30">
-            <i class="fas fa-utensils"></i>
-        </div>
-    </div>
+            <div class="relative flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-medium uppercase leading-tight tracking-wide text-blue-100/70 sm:text-[11px]">{{ $label }}</p>
+                    <h3 class="mt-1 text-lg font-extrabold sm:text-2xl">{{ $value }}</h3>
+                </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Available</p>
-            <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $availableItems }}</h3>
+                <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20 sm:flex">
+                    <i class="fas {{ $icon }}"></i>
+                </span>
+            </div>
         </div>
-
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-emerald-300 to-[#17966e] shadow-md shadow-[#17966e]/30">
-            <i class="fas fa-check-circle"></i>
-        </div>
-    </div>
-
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Featured</p>
-            <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $featuredItems }}</h3>
-        </div>
-
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-amber-200 to-[#c78c28] shadow-md shadow-[#c78c28]/30">
-            <i class="fas fa-star"></i>
-        </div>
-    </div>
+    @endforeach
 
 </div>
 
@@ -220,7 +213,7 @@
                                              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
                                     @endif
 
-                                    <div class="{{ $imageUrl ? 'hidden ' : '' }}w-full h-full rounded-lg flex items-center justify-center text-white text-xs bg-gradient-to-br from-violet-400 to-[#6545c4]">
+                                    <div class="{{ $imageUrl ? 'hidden ' : '' }}w-full h-full rounded-lg flex items-center justify-center text-white text-xs bg-gradient-to-br from-sky-400 to-[#0c1d52]">
                                         <i class="fas fa-utensils"></i>
                                     </div>
                                 </div>
@@ -370,7 +363,7 @@
         </p>
 
         <div class="mt-3 flex items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-400 to-[#6545c4] text-xs text-white">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-[#0c1d52] text-xs text-white">
                 <i class="fas fa-utensils"></i>
             </div>
             <div class="min-w-0">

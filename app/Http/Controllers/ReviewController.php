@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 
 class ReviewController extends AdminResourceController
 {
@@ -74,29 +75,44 @@ class ReviewController extends AdminResourceController
                 'nullable',
                 'exists:customers,id',
             ],
-
             'customer_name' => [
                 'required',
                 'string',
                 'max:255',
             ],
-
             'rating' => [
                 'required',
                 'integer',
                 'between:1,5',
             ],
-
             'comment' => [
                 'nullable',
                 'string',
                 'max:5000',
             ],
-
             'is_approved' => [
                 'nullable',
                 'boolean',
             ],
         ];
+    }
+
+    /**
+     * Approve or reject customer feedback.
+     */
+    public function toggleApproval(string $id)
+    {
+        $review = Review::findOrFail($id);
+
+        $review->is_approved = ! (bool) $review->is_approved;
+        $review->save();
+
+        $message = $review->is_approved
+            ? 'Feedback approved successfully.'
+            : 'Feedback rejected successfully.';
+
+        return redirect()
+            ->route('admin.reviews.index')
+            ->with('success', $message);
     }
 }

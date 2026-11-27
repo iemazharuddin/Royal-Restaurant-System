@@ -55,6 +55,22 @@
         }
     }
     $maxBreak = max(1, collect($breakdown)->max('value') ?? 1);
+
+    // ---------- Black-blue 3D card styles (same as dashboard) ----------
+    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+
+    $mainCards = [
+        ['Total Orders',       number_format((int) $totalOrders),                 'fa-shopping-bag', 'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
+        ['Completed Orders',   number_format((int) $completedOrders),             'fa-check-circle', 'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
+        ['Total Sales',        'Rs. ' . number_format((float) $totalSales, 2),    'fa-chart-line',   'from-[#6366f1] via-[#14184d] to-[#030614]'],
+        ['Payments Received',  'Rs. ' . number_format((float) $totalRevenue, 2),  'fa-wallet',       'from-[#06b6d4] via-[#08213f] to-[#030614]'],
+    ];
+    $subCards = [
+        ['Pending Orders',   $pendingOrders,   'fa-clock',         'bg-sky-400/15 text-sky-300',       'border-l-sky-400'],
+        ['Cancelled Orders', $cancelledOrders, 'fa-times-circle',  'bg-indigo-400/15 text-indigo-300', 'border-l-indigo-400'],
+        ['Total Customers',  $totalCustomers,  'fa-users',         'bg-cyan-400/15 text-cyan-300',     'border-l-cyan-400'],
+        ['New Customers',    $newCustomers,    'fa-user-plus',     'bg-blue-400/15 text-blue-300',     'border-l-blue-400'],
+    ];
 @endphp
 
 <div class="space-y-5 reports-page">
@@ -120,59 +136,45 @@
         </div>
     </form>
 
-    {{-- MAIN CARDS --}}
+    {{-- MAIN CARDS (black-blue 3D) --}}
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach($mainCards as [$label, $value, $icon, $gradient])
+            <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-4 text-white transition duration-300 {{ $depth3d }}">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
+                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
 
-        @foreach([
-            ['Total Orders', number_format((int)$totalOrders), 'fa-shopping-bag'],
-            ['Completed Orders', number_format((int)$completedOrders), 'fa-check-circle'],
-            ['Total Sales', 'Rs. '.number_format((float)$totalSales,2), 'fa-chart-line'],
-            ['Payments Received', 'Rs. '.number_format((float)$totalRevenue,2), 'fa-wallet'],
-        ] as [$label, $value, $icon])
-
-            <div class="surface rounded-xl p-4">
-                <div class="flex items-center justify-between gap-2">
+                <div class="relative flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="muted text-xs">{{ $label }}</p>
+                        <p class="text-xs font-medium text-blue-100/70">{{ $label }}</p>
                         <h3 class="mt-2 break-words text-lg font-extrabold">{{ $value }}</h3>
                     </div>
 
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-[#172338]"
-                        style="background:linear-gradient(145deg,#ffe2a0,#d49a36)">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
             </div>
-
         @endforeach
-
     </div>
 
-    {{-- SECONDARY CARDS --}}
+    {{-- SECONDARY CARDS (black-blue 3D) --}}
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach($subCards as [$label, $value, $icon, $chip, $accent])
+            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#122354] to-[#060b1c] p-4 text-white transition duration-300 {{ $depth3d }}">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></span>
 
-        @foreach([
-            ['Pending Orders', $pendingOrders, 'fa-clock'],
-            ['Cancelled Orders', $cancelledOrders, 'fa-times-circle'],
-            ['Total Customers', $totalCustomers, 'fa-users'],
-            ['New Customers', $newCustomers, 'fa-user-plus'],
-        ] as [$label, $value, $icon])
-
-            <div class="surface rounded-xl p-4">
-                <div class="flex items-center justify-between gap-2">
+                <div class="relative flex items-center justify-between gap-2">
                     <div>
-                        <p class="muted text-xs">{{ $label }}</p>
-                        <h3 class="mt-2 text-lg font-extrabold">{{ number_format((int)$value) }}</h3>
+                        <p class="text-xs text-slate-400">{{ $label }}</p>
+                        <h3 class="mt-2 text-lg font-extrabold">{{ number_format((int) $value) }}</h3>
                     </div>
 
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm text-amber-500">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm shadow-[0_6px_10px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.2)] {{ $chip }}">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
             </div>
-
         @endforeach
-
     </div>
 
     {{-- GRAPHS --}}
@@ -353,14 +355,14 @@
     </div>
 
     {{-- FOOTER --}}
-    <div class="surface rounded-xl p-4">
+    <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#13224f] via-[#0a1230] to-[#030614] p-4 text-white shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.15)]">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-sm font-bold">Report Summary</h3>
-                <p class="muted mt-1 text-[11px]">Restaurant performance for selected period.</p>
+                <p class="mt-1 text-[11px] text-slate-400">Restaurant performance for selected period.</p>
             </div>
 
-            <span class="gold text-[10px] font-bold">
+            <span class="text-[10px] font-bold text-sky-300">
                 <i class="fas fa-shield-alt mr-1"></i> Royal Restaurant Analytics
             </span>
         </div>

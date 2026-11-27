@@ -1,235 +1,99 @@
-
 @extends('layouts.admin')
 
 @section('title', $title)
 @section('page-heading', $title)
 
-@push('styles')
-<style>
-    .resource-search {
-        width: 100%;
-        min-height: 40px;
-        padding-right: 12px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface);
-        color: var(--text);
-        font-size: 12px;
-        box-shadow: 0 3px 10px rgba(17, 28, 24, .04);
-        transition: border-color .2s ease, box-shadow .2s ease;
-    }
-
-    .resource-search:focus {
-        outline: none;
-        border-color: var(--gold);
-        box-shadow: 0 0 0 3px rgba(214, 173, 105, .2);
-    }
-
-    .resource-delete-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        display: grid;
-        place-items: center;
-        padding: 16px;
-        background: rgba(9, 18, 14, .6);
-        backdrop-filter: blur(4px);
-    }
-
-    .resource-delete-overlay.hidden { display: none; }
-
-    .resource-delete-dialog {
-        width: min(100%, 320px);
-        padding: 18px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--surface);
-        color: var(--text);
-        box-shadow: 0 24px 70px rgba(9, 18, 14, .26);
-        animation: resource-dialog-enter .18s ease-out;
-    }
-
-    .resource-delete-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 12px;
-        font-size: 14px;
-        display: grid;
-        place-items: center;
-        color: #dc3545;
-        background: rgba(239, 68, 68, .11);
-    }
-
-    .resource-delete-target {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 12px;
-        padding: 9px 11px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--bg);
-    }
-
-    .resource-delete-cancel,
-    .resource-delete-confirm {
-        min-height: 36px;
-        padding: 0 13px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 700;
-        transition: .2s ease;
-    }
-
-    .resource-delete-cancel {
-        border: 1px solid var(--border);
-        color: var(--text);
-        background: var(--surface);
-    }
-
-    .resource-delete-cancel:hover { background: var(--bg); }
-
-    .resource-delete-confirm {
-        color: white;
-        background: linear-gradient(135deg, #ef6472, #c92f49);
-        box-shadow: 0 6px 14px rgba(201, 47, 73, .2);
-    }
-
-    .resource-delete-confirm:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 8px 18px rgba(201, 47, 73, .28);
-    }
-
-    .resource-row .admin-action-btn {
-        width: 30px;
-        height: 30px;
-        border-radius: 9px;
-        font-size: 12px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: background .18s ease, border-color .18s ease,
-                    transform .18s ease, box-shadow .18s ease;
-    }
-
-    /* View button */
-    .resource-row .admin-action-btn.admin-action-view {
-        background: #1685e8 !important;
-        color: #fff !important;
-        border: 1px solid #1685e8 !important;
-        box-shadow: 0 3px 8px rgba(22, 133, 232, .18);
-    }
-
-    .resource-row .admin-action-btn.admin-action-view:hover {
-        background: #086fc8 !important;
-        border-color: #086fc8 !important;
-        color: #fff !important;
-        transform: translateY(-1px);
-    }
-
-    /* Edit button */
-    .resource-row .admin-action-btn.admin-action-edit {
-        background: #f59e0b !important;
-        color: #fff !important;
-        border: 1px solid #f59e0b !important;
-        box-shadow: 0 3px 8px rgba(245, 158, 11, .18);
-    }
-
-    .resource-row .admin-action-btn.admin-action-edit:hover {
-        background: #d97706 !important;
-        border-color: #d97706 !important;
-        transform: translateY(-1px);
-    }
-
-    /* Delete button */
-    .resource-row .admin-action-btn.admin-action-delete {
-        background: #ef4444 !important;
-        color: #fff !important;
-        border: 1px solid #ef4444 !important;
-        box-shadow: 0 3px 8px rgba(239, 68, 68, .18);
-    }
-
-    .resource-row .admin-action-btn.admin-action-delete:hover {
-        background: #dc2626 !important;
-        border-color: #dc2626 !important;
-        transform: translateY(-1px);
-    }
-
-    @keyframes resource-dialog-enter {
-        from { opacity: 0; transform: translateY(6px) scale(.98); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @media (min-width: 640px) {
-        .resource-search-wrap { width: 260px; }
-    }
-</style>
-@endpush
-
 @section('content')
 
+@php
+    // Shared icon-button style (Tailwind only)
+    $btn = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs text-white shadow-sm ring-1 ring-inset ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2';
+    $btnView   = 'bg-gradient-to-br from-sky-400 to-blue-600 shadow-blue-500/30 focus-visible:ring-sky-400';
+    $btnEdit   = 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/30 focus-visible:ring-amber-400';
+    $btnDelete = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 focus-visible:ring-red-400';
+    $routeBase = 'admin.' . $resource;
+    $has = fn (string $action) => \Illuminate\Support\Facades\Route::has($routeBase . '.' . $action);
+
+    // Black-blue 3D card style (same as dashboard)
+    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    $statCards = [
+        ['Total Records', $records->total(),                                      'fa-layer-group', 'from-[#2563eb] via-[#0c1d52] to-[#030614]', ''],
+        ['On This Page',  $records->count(),                                      'fa-list',        'from-[#0ea5e9] via-[#0a2150] to-[#030614]', ''],
+        ['Page',          $records->currentPage() . ' / ' . $records->lastPage(), 'fa-book-open',   'from-[#6366f1] via-[#14184d] to-[#030614]', 'hidden xl:block'],
+    ];
+    $btnApprove = 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-emerald-500/30 focus-visible:ring-emerald-400';
+    $btnReject  = 'bg-gradient-to-br from-slate-400 to-slate-600 shadow-slate-500/30 focus-visible:ring-slate-400';
+@endphp
+
+<!-- PAGE INTRO -->
 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
     <div>
         <p class="text-[10px] gold font-bold uppercase tracking-widest">Management</p>
-        <h1 class="text-xl sm:text-2xl font-extrabold mt-1"
-            style="font-family:'Playfair Display',serif;">
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-1" style="font-family:'Playfair Display',serif;">
             {{ $title }}
         </h1>
-        <p class="text-xs muted mt-1">{{ $description }}</p>
+        <p class="text-xs muted mt-1">{{ $description ?? 'Manage your records in one place.' }}</p>
     </div>
 
-    <a href="{{ route('admin.' . $resource . '.create') }}"
-       class="admin-add-btn px-4 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-2 self-start md:self-auto">
-        <i class="fas fa-plus"></i>
-        Add New Record
-    </a>
+    @if($has('create'))
+        <a href="{{ route($routeBase . '.create') }}"
+           class="admin-add-btn px-4 py-2.5 rounded-xl text-xs inline-flex items-center justify-center gap-2 self-start md:self-auto">
+            <i class="fas fa-plus"></i> Add New
+        </a>
+    @endif
 </div>
 
+<!-- FLASH MESSAGES -->
 @if(session('success'))
     <div class="mb-4 p-3 rounded-xl bg-green-500/10 text-green-600 text-xs">
-        <i class="fas fa-check-circle mr-2"></i>
-        {{ session('success') }}
+        <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
     </div>
 @endif
 
 @if($errors->any())
-    <div class="mb-4 p-3 rounded-xl bg-red-500/10 text-red-500 text-xs">
-        {{ $errors->first() }}
-    </div>
+    <div class="mb-4 p-3 rounded-xl bg-red-500/10 text-red-500 text-xs">{{ $errors->first() }}</div>
 @endif
 
-<div class="surface min-w-0 overflow-hidden">
+<!-- STAT CARDS (black-blue 3D) -->
+<div class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5 xl:grid-cols-3">
+    @foreach($statCards as [$label, $value, $icon, $gradient, $visibility])
+        <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} {{ $visibility }} p-3 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+            <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
+            <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
 
-    <form method="GET"
-          action="{{ route('admin.' . $resource . '.index') }}"
-          class="p-4 border-b flex flex-col md:flex-row gap-3 md:items-center md:justify-between"
-          style="border-color:var(--border)">
+            <div class="relative flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-medium uppercase tracking-wide text-blue-100/70 sm:text-[11px]">{{ $label }}</p>
+                    <h3 class="mt-1 text-lg font-extrabold sm:text-2xl">{{ $value }}</h3>
+                </div>
 
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20 sm:h-10 sm:w-10">
+                    <i class="fas {{ $icon }}"></i>
+                </span>
+            </div>
+        </div>
+    @endforeach
+</div>
+
+<!-- TABLE CARD -->
+<div class="surface min-w-0">
+
+    <div class="p-4 border-b flex flex-col md:flex-row gap-3 md:items-center md:justify-between"
+         style="border-color:var(--border)">
         <div>
             <h3 class="font-bold text-base">All {{ $title }}</h3>
-            <p class="text-[11px] muted mt-0.5">{{ $records->total() }} record(s)</p>
+            <p class="text-[11px] muted mt-0.5">View, search and manage your records.</p>
         </div>
 
-        <div class="flex gap-2">
-            <div class="resource-search-wrap relative flex-1 md:flex-none">
-                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 muted text-[11px]"></i>
-                <input type="search"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Search {{ strtolower($title) }}..."
-                       class="resource-search pl-8">
-            </div>
-
-            <button type="submit"
-                    class="admin-add-btn rounded-xl px-3.5 text-xs"
-                    aria-label="Search">
-                <i class="fas fa-search"></i>
-            </button>
+        <div class="relative sm:w-64">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 muted text-[11px]"></i>
+            <input type="text" id="searchInput" placeholder="Search {{ strtolower($title) }}..."
+                   class="w-full min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-3 text-xs text-[var(--text)] shadow-sm outline-none transition focus:border-[var(--gold)] focus:ring-4 focus:ring-amber-400/20">
         </div>
-    </form>
+    </div>
 
     <div class="overflow-x-auto">
-        <table class="admin-table w-full text-left text-xs min-w-[640px]">
+        <table class="admin-table w-full text-left text-xs min-w-[720px]">
             <thead>
                 <tr>
                     <th class="px-4 py-3 muted font-bold">#</th>
@@ -243,34 +107,37 @@
             <tbody>
                 @forelse($records as $record)
                     @php
-                        $recordLabel = \Illuminate\Support\Str::limit(
-                            (string) (data_get($record, $columns[0]['key'] ?? 'id') ?? ('Record #' . $record->id)),
-                            60
-                        );
+                        $label = \Illuminate\Support\Str::limit(
+                            (string) (data_get($record, $columns[0]['key'] ?? 'id') ?? 'Record #' . $record->id), 60);
+                        $searchText = strtolower(collect($columns)->map(fn ($c) => (string) data_get($record, $c['key']))->implode(' '));
                     @endphp
 
-                    <tr class="resource-row border-b" style="border-color:var(--border)">
-                        <td class="px-4 py-2.5 muted">
-                            {{ $records->firstItem() + $loop->index }}
-                        </td>
+                    <tr class="record-row border-b" style="border-color:var(--border)" data-search="{{ $searchText }}">
+                        <td class="px-4 py-2.5 muted">{{ $records->firstItem() + $loop->index }}</td>
 
                         @foreach($columns as $column)
-                            @php($value = data_get($record, $column['key']))
-
+                            @php $value = data_get($record, $column['key']); @endphp
                             <td class="px-4 py-2.5">
                                 @if(($column['type'] ?? null) === 'image' && $value)
-                                    <img src="{{ asset('storage/' . $value) }}"
-                                         alt="{{ $recordLabel }}"
-                                         class="h-9 w-12 rounded-lg object-cover">
+                                    <img src="{{ asset('storage/' . $value) }}" alt="{{ $label }}" class="h-9 w-12 rounded-lg object-cover">
+                                @elseif($column['key'] === 'rating')
+                                    <span class="inline-flex items-center gap-1 text-amber-500 whitespace-nowrap">
+                                        @for($star = 1; $star <= 5; $star++)
+                                            <i class="fas fa-star {{ $star <= (int) $value ? '' : 'opacity-25' }}"></i>
+                                        @endfor
+                                        <span class="ml-1 font-bold" style="color:var(--text)">{{ $value }}/5</span>
+                                    </span>
+                                @elseif($column['key'] === 'is_approved')
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {{ $value ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-500' }}">
+                                        {{ $value ? 'Approved' : 'Rejected' }}
+                                    </span>
                                 @elseif(str_starts_with($column['key'], 'is_'))
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {{ $value ? 'bg-green-500/10 text-green-600' : 'bg-gray-500/10 text-gray-500' }}">
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {{ $value ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-500' }}">
                                         {{ $value ? 'Yes' : 'No' }}
                                     </span>
-                                @elseif(is_array($value))
-                                    {{ implode(', ', array_map(fn ($item) => is_scalar($item) ? $item : json_encode($item), $value)) }}
                                 @elseif($value instanceof \DateTimeInterface)
                                     <span class="muted whitespace-nowrap">{{ $value->format('d M Y H:i') }}</span>
-                                @elseif(in_array($column['key'], ['amount', 'total', 'subtotal', 'salary'], true) && is_numeric($value))
+                                @elseif(in_array($column['key'], ['price', 'amount', 'total'], true) && is_numeric($value))
                                     <span class="font-semibold whitespace-nowrap">Rs. {{ number_format((float) $value, 2) }}</span>
                                 @else
                                     {{ \Illuminate\Support\Str::limit((string) ($value ?? '—'), 90) }}
@@ -280,112 +147,86 @@
 
                         <td class="px-4 py-2.5">
                             <div class="flex items-center justify-end gap-1.5">
+                                {{-- Reviews: approve / reject --}}
+                                @if($resource === 'reviews' && $has('approval'))
+                                    <form action="{{ route($routeBase . '.approval', $record->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit"
+                                                class="{{ $btn }} {{ $record->is_approved ? $btnReject : $btnApprove }}"
+                                                title="{{ $record->is_approved ? 'Reject' : 'Approve' }}">
+                                            <i class="fas {{ $record->is_approved ? 'fa-ban' : 'fa-check' }}"></i>
+                                        </button>
+                                    </form>
+                                @endif
 
-                                {{-- Orders View Button --}}
-                                @if($resource === 'orders')
-                                    <a href="{{ route('admin.orders.show', $record->id) }}"
-                                       class="admin-action-btn admin-action-view"
-                                       title="View Order"
-                                       aria-label="View {{ $recordLabel }}">
+                                @if($has('show'))
+                                    <a href="{{ route($routeBase . '.show', $record->id) }}" class="{{ $btn }} {{ $btnView }}" title="View">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                 @endif
 
-                                <a href="{{ route('admin.' . $resource . '.edit', $record->id) }}"
-                                   class="admin-action-btn admin-action-edit"
-                                   title="Edit"
-                                   aria-label="Edit {{ $recordLabel }}">
-                                    <i class="fas fa-pen"></i>
-                                </a>
+                                @if($has('edit'))
+                                    <a href="{{ route($routeBase . '.edit', $record->id) }}" class="{{ $btn }} {{ $btnEdit }}" title="Edit">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                @endif
 
-                                <form method="POST"
-                                      action="{{ route('admin.' . $resource . '.destroy', $record->id) }}"
-                                      data-resource-delete="{{ $recordLabel }}"
-                                      data-resource-type="{{ $title }}">
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="button"
-                                            onclick="openResourceDeleteDialog(this.form)"
-                                            class="admin-action-btn admin-action-delete"
-                                            title="Delete"
-                                            aria-label="Delete {{ $recordLabel }}">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                                @if($has('destroy'))
+                                    <form action="{{ route($routeBase . '.destroy', $record->id) }}" method="POST"
+                                          data-name="{{ $label }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" onclick="openDeleteDialog(this.form)"
+                                                class="{{ $btn }} {{ $btnDelete }}" title="Delete" aria-label="Delete {{ $label }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>
-
                 @empty
                     <tr>
                         <td colspan="{{ count($columns) + 2 }}" class="text-center py-10">
-                            <div class="text-3xl muted mb-3">
-                                <i class="fas fa-inbox"></i>
-                            </div>
+                            <div class="text-3xl muted mb-3"><i class="fas fa-inbox"></i></div>
                             <h3 class="font-bold text-base">No {{ $title }} Found</h3>
-                            <p class="text-xs muted mt-1.5">
-                                Records will appear here once you add them.
-                            </p>
-                            <a href="{{ route('admin.' . $resource . '.create') }}"
-                               class="admin-add-btn inline-flex mt-4 px-4 py-2.5 rounded-xl text-xs">
-                                <i class="fas fa-plus mr-2"></i>
-                                Add New Record
-                            </a>
+                            <p class="text-xs muted mt-1.5">Records will appear here once you add them.</p>
                         </td>
                     </tr>
                 @endforelse
+
+                <tr id="noSearchResults" class="hidden">
+                    <td colspan="{{ count($columns) + 2 }}" class="text-center py-8 text-xs muted">No matching records found.</td>
+                </tr>
             </tbody>
         </table>
     </div>
 
     @if($records->hasPages())
-        <div class="p-4 border-t text-xs" style="border-color:var(--border)">
-            {{ $records->links() }}
-        </div>
+        <div class="p-4 border-t text-xs" style="border-color:var(--border)">{{ $records->links() }}</div>
     @endif
 </div>
 
-<div id="resourceDeleteOverlay"
-     class="resource-delete-overlay hidden"
-     aria-hidden="true"
-     onclick="if (event.target === this) closeResourceDeleteDialog()">
-
-    <section class="resource-delete-dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="resourceDeleteTitle">
-
-        <div class="resource-delete-icon mb-3">
+<!-- DELETE DIALOG -->
+<div id="deleteOverlay" class="fixed inset-0 z-[100] hidden place-items-center bg-[#09120e]/60 p-4 backdrop-blur-sm"
+     aria-hidden="true" onclick="if (event.target === this) closeDeleteDialog()">
+    <section class="w-full max-w-[320px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-[18px] text-[var(--text)] shadow-2xl shadow-black/30"
+             role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+        <div class="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-red-500/10 text-sm text-red-500">
             <i class="fas fa-trash-alt"></i>
         </div>
-
-        <h2 id="resourceDeleteTitle" class="text-base font-extrabold">Delete record?</h2>
-
-        <p class="muted text-xs mt-1.5 leading-5">
-            This will permanently remove the record. This action cannot be undone.
+        <h2 id="deleteTitle" class="text-base font-extrabold">Delete record?</h2>
+        <p class="muted mt-1.5 text-xs leading-5">
+            This will permanently delete <strong id="deleteName" style="color:var(--text);"></strong>.
         </p>
-
-        <div class="resource-delete-target">
-            <div class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-gold text-xs"
-                 style="background:linear-gradient(145deg,#2c4236,#111c18)">
-                <i class="fas fa-inbox"></i>
-            </div>
-            <div class="min-w-0">
-                <p id="resourceDeleteName" class="font-bold text-[13px] leading-tight truncate"></p>
-                <p id="resourceDeleteType" class="text-[10px] muted mt-0.5 truncate"></p>
-            </div>
-        </div>
-
-        <div class="flex justify-end gap-2 mt-4">
-            <button type="button"
-                    class="resource-delete-cancel"
-                    onclick="closeResourceDeleteDialog()">
+        <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="deleteBack" onclick="closeDeleteDialog()"
+                    class="min-h-9 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-bold transition hover:bg-[var(--bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
                 Cancel
             </button>
-            <button type="button"
-                    class="resource-delete-confirm"
-                    onclick="confirmResourceDelete()">
+            <button type="button" onclick="confirmDelete()"
+                    class="min-h-9 rounded-[10px] bg-gradient-to-br from-rose-400 to-red-600 px-3.5 text-xs font-bold text-white shadow-md shadow-red-600/25 transition hover:-translate-y-px">
                 <i class="fas fa-trash-alt mr-1"></i> Delete
             </button>
         </div>
@@ -396,47 +237,51 @@
 
 @push('scripts')
 <script>
-    let resourceDeleteForm = null;
-    let resourceDeleteTrigger = null;
+    let deleteForm = null;
+    let deleteTrigger = null;
+    const overlay = document.getElementById('deleteOverlay');
 
-    function openResourceDeleteDialog(form) {
-        resourceDeleteForm = form;
-        resourceDeleteTrigger = document.activeElement;
-
-        const overlay = document.getElementById('resourceDeleteOverlay');
-
-        document.getElementById('resourceDeleteName').textContent =
-            form.dataset.resourceDelete;
-
-        document.getElementById('resourceDeleteType').textContent =
-            form.dataset.resourceType || '';
-
-        overlay.classList.remove('hidden');
+    function openDeleteDialog(form) {
+        deleteForm = form;
+        deleteTrigger = document.activeElement;
+        document.getElementById('deleteName').textContent = form.dataset.name;
+        overlay.classList.replace('hidden', 'grid');
         overlay.setAttribute('aria-hidden', 'false');
-        overlay.querySelector('.resource-delete-cancel').focus();
+        document.getElementById('deleteBack').focus();
     }
 
-    function closeResourceDeleteDialog() {
-        const overlay = document.getElementById('resourceDeleteOverlay');
-
-        overlay.classList.add('hidden');
+    function closeDeleteDialog() {
+        overlay.classList.replace('grid', 'hidden');
         overlay.setAttribute('aria-hidden', 'true');
-
-        resourceDeleteForm = null;
-        resourceDeleteTrigger?.focus();
+        deleteForm = null;
+        deleteTrigger?.focus();
     }
 
-    function confirmResourceDelete() {
-        if (!resourceDeleteForm) return;
-        resourceDeleteForm.submit();
+    function confirmDelete() {
+        if (!deleteForm) return;
+        const form = deleteForm;
+        deleteForm = null;
+        form.submit();
     }
 
-    document.addEventListener('keydown', event => {
-        const overlay = document.getElementById('resourceDeleteOverlay');
+    // Live search
+    document.getElementById('searchInput')?.addEventListener('input', e => {
+        const q = e.target.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.record-row');
+        let visible = 0;
 
-        if (event.key === 'Escape' && !overlay.classList.contains('hidden')) {
-            closeResourceDeleteDialog();
-        }
+        rows.forEach(row => {
+            const show = (row.dataset.search || '').includes(q);
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        document.getElementById('noSearchResults')
+            ?.classList.toggle('hidden', visible !== 0 || rows.length === 0);
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !overlay.classList.contains('hidden')) closeDeleteDialog();
     });
 </script>
 @endpush

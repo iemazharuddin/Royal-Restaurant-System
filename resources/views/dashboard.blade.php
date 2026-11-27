@@ -26,14 +26,15 @@
     $totalRevenue    = $stats['revenue'] ?? 0;
     $totalReviews    = $stats['reviews'] ?? 0;
 
-    $completionRate = $totalReservations > 0
-        ? round(($completedReservations / $totalReservations) * 100)
-        : 0;
+    $pct = fn ($n) => $totalReservations > 0 ? ($n / $totalReservations) * 100 : 0;
+    $completionRate = $totalReservations > 0 ? round(($completedReservations / $totalReservations) * 100) : 0;
 
-    $pendingPercent   = $totalReservations > 0 ? ($pendingReservations / $totalReservations) * 100 : 0;
-    $confirmedPercent = $totalReservations > 0 ? ($confirmedReservations / $totalReservations) * 100 : 0;
-    $completedPercent = $totalReservations > 0 ? ($completedReservations / $totalReservations) * 100 : 0;
-    $cancelledPercent = $totalReservations > 0 ? ($cancelledReservations / $totalReservations) * 100 : 0;
+    $statusRows = [
+        ['Pending',   $pendingReservations,   $pct($pendingReservations),   '#f59e0b'],
+        ['Confirmed', $confirmedReservations, $pct($confirmedReservations), '#0d9488'],
+        ['Completed', $completedReservations, $pct($completedReservations), '#16a34a'],
+        ['Cancelled', $cancelledReservations, $pct($cancelledReservations), '#ef4444'],
+    ];
 
     // ---- Last 6 months: sales (completed orders) + order count, for the graph ----
     $months = [];
@@ -63,45 +64,69 @@
     $thisMonth  = $months[end($keys)]['sales'];
     $lastMonth  = $months[$keys[count($keys) - 2]]['sales'];
     $growth     = $lastMonth > 0 ? (($thisMonth - $lastMonth) / $lastMonth) * 100 : null;
-    $sixMonthSales = array_sum(array_column($months, 'sales'));
+    $sixMonthSales  = array_sum(array_column($months, 'sales'));
     $sixMonthOrders = array_sum(array_column($months, 'orders'));
 
+    // ---- Card colors (full class names so Tailwind can detect them) ----
     $mainCards = [
-        ['Total Reservations', number_format((int) $totalReservations), 'fa-calendar-check'],
-        ['Orders',             number_format((int) $totalOrders),       'fa-receipt'],
-        ['Customers',          number_format((int) $totalCustomers),    'fa-users'],
-        ['Revenue (Rs.)',      number_format((float) $totalRevenue, 2), 'fa-coins'],
+        ['Total Reservations', number_format((int) $totalReservations), 'fa-calendar-check', 'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
+        ['Orders',             number_format((int) $totalOrders),       'fa-receipt',        'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
+        ['Customers',          number_format((int) $totalCustomers),    'fa-users',          'from-[#6366f1] via-[#14184d] to-[#030614]'],
+        ['Revenue (Rs.)',      number_format((float) $totalRevenue, 2), 'fa-coins',          'from-[#06b6d4] via-[#08213f] to-[#030614]'],
     ];
     $subCards = [
-        ['Menu Items',       $totalMenuItems,  'fa-utensils'],
-        ['Categories',       $totalCategories, 'fa-layer-group'],
-        ['Contact Messages', $totalContacts,   'fa-envelope'],
-        ['Reviews',          $totalReviews,    'fa-star'],
+        ['Menu Items',       $totalMenuItems,  'fa-utensils',    'bg-sky-400/15 text-sky-300',       'border-l-sky-400'],
+        ['Categories',       $totalCategories, 'fa-layer-group', 'bg-indigo-400/15 text-indigo-300', 'border-l-indigo-400'],
+        ['Contact Messages', $totalContacts,   'fa-envelope',    'bg-cyan-400/15 text-cyan-300',     'border-l-cyan-400'],
+        ['Reviews',          $totalReviews,    'fa-star',        'bg-blue-400/15 text-blue-300',     'border-l-blue-400'],
     ];
+    $miniStats = [
+        ['6 Month Sales',  'Rs. ' . number_format($sixMonthSales, 0), 'bg-amber-500/10',   ''],
+        ['6 Month Orders', number_format($sixMonthOrders),            'bg-sky-500/10',     ''],
+        ['vs Last Month',  $growth === null ? '—' : ($growth >= 0 ? '+' : '') . number_format($growth, 0) . '%', 'bg-emerald-500/10',
+            $growth === null ? '' : ($growth >= 0 ? 'text-emerald-500' : 'text-red-500')],
+    ];
+
+    $segBtn = 'cursor-pointer rounded-lg px-3 py-1.5 text-[11px] font-bold transition data-[on=true]:bg-gradient-to-br data-[on=true]:from-amber-300 data-[on=true]:to-amber-600 data-[on=true]:text-[#172338] data-[on=true]:shadow-md data-[on=true]:shadow-amber-500/30';
+    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    $card   = 'surface min-w-0 rounded-2xl p-4 shadow-sm';
 @endphp
 
-<div class="space-y-5 dash-page">
-    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-            <p class="gold text-[10px] font-bold uppercase tracking-[0.2em]">Dashboard</p>
-            <h1 class="mt-1 text-2xl font-extrabold">Welcome to Royal Restaurant</h1>
-            <p class="muted mt-1 text-xs">Manage your restaurant, reservations and menu from one place.</p>
-        </div>
+<div class="min-w-0 max-w-full space-y-5">
 
-        <a href="{{ route('admin.reports.index') }}" class="admin-add-btn rounded-lg px-3 py-2 text-center text-xs font-semibold">
-            <i class="fas fa-chart-line mr-1"></i> Full Reports </a>
+    {{-- WELCOME BANNER --}}
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13224f] via-[#0a1230] to-[#030614] p-5 text-white shadow-[0_20px_35px_-12px_rgba(3,10,40,.8),inset_0_1px_0_rgba(255,255,255,.15)] sm:p-6">
+        <span class="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-blue-500/25 blur-2xl"></span>
+        <span class="pointer-events-none absolute -bottom-14 left-1/3 h-36 w-36 rounded-full bg-cyan-400/10 blur-2xl"></span>
+
+        <div class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Dashboard</p>
+                <h1 class="mt-1 text-xl font-extrabold sm:text-2xl">Welcome to Royal Restaurant</h1>
+                <p class="mt-1 text-xs text-white/70">Manage your restaurant, reservations and menu from one place.</p>
+            </div>
+
+            <a href="{{ route('admin.reports.index') }}"
+               class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 px-4 py-2.5 text-xs font-bold text-[#172338] shadow-lg shadow-amber-500/30 transition hover:-translate-y-0.5 sm:self-auto">
+                <i class="fas fa-chart-line"></i> Full Reports
+            </a>
+        </div>
     </div>
 
+    {{-- MAIN STAT CARDS (black-blue 3D) --}}
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-        @foreach($mainCards as [$label, $value, $icon])
-            <div class="surface rounded-xl p-3 sm:p-4">
-                <div class="flex items-center justify-between gap-2">
+        @foreach($mainCards as [$label, $value, $icon, $gradient])
+            <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
+                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
+
+                <div class="relative flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="muted text-[11px] sm:text-xs">{{ $label }}</p>
-                        <h3 class="mt-2 truncate text-base font-extrabold sm:text-lg">{{ $value }}</h3>
+                        <p class="text-[11px] font-medium text-blue-100/70 sm:text-xs">{{ $label }}</p>
+                        <h3 class="mt-2 truncate text-lg font-extrabold sm:text-xl">{{ $value }}</h3>
                     </div>
 
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-[#172338]" style="background:linear-gradient(145deg,#ffe2a0,#d49a36)">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
@@ -109,16 +134,19 @@
         @endforeach
     </div>
 
+    {{-- SUB STAT CARDS (black-blue 3D) --}}
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-        @foreach($subCards as [$label, $value, $icon])
-            <div class="surface rounded-xl p-3 sm:p-4">
-                <div class="flex items-center justify-between gap-2">
+        @foreach($subCards as [$label, $value, $icon, $chip, $accent])
+            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#122354] to-[#060b1c] p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></span>
+
+                <div class="relative flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="muted text-[11px] sm:text-xs">{{ $label }}</p>
-                        <h3 class="mt-2 text-base font-extrabold sm:text-lg">{{ number_format((int) $value) }}</h3>
+                        <p class="text-[11px] text-slate-400 sm:text-xs">{{ $label }}</p>
+                        <h3 class="mt-2 text-lg font-extrabold">{{ number_format((int) $value) }}</h3>
                     </div>
 
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-sm text-amber-500">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm shadow-[0_6px_10px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.2)] {{ $chip }}">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
@@ -128,7 +156,7 @@
 
     {{-- GRAPHS --}}
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section class="surface rounded-xl p-4 lg:col-span-2">
+        <section class="{{ $card }} lg:col-span-2">
             <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-sm font-extrabold">Sales Overview</h2>
@@ -136,59 +164,46 @@
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                    <div class="seg" id="metricSeg">
-                        <button type="button" data-metric="sales" class="on">Sales</button>
-                        <button type="button" data-metric="orders">Orders</button>
+                    <div id="metricSeg" class="inline-flex gap-0.5 rounded-xl bg-amber-500/10 p-1">
+                        <button type="button" data-metric="sales" data-on="true" class="{{ $segBtn }}">Sales</button>
+                        <button type="button" data-metric="orders" data-on="false" class="{{ $segBtn }}">Orders</button>
                     </div>
-                    <div class="seg" id="typeSeg">
-                        <button type="button" data-type="line" class="on"><i class="fas fa-chart-area"></i></button>
-                        <button type="button" data-type="bar"><i class="fas fa-chart-bar"></i></button>
+                    <div id="typeSeg" class="inline-flex gap-0.5 rounded-xl bg-amber-500/10 p-1">
+                        <button type="button" data-type="line" data-on="true" class="{{ $segBtn }}"><i class="fas fa-chart-area"></i></button>
+                        <button type="button" data-type="bar" data-on="false" class="{{ $segBtn }}"><i class="fas fa-chart-bar"></i></button>
                     </div>
                 </div>
             </div>
 
-            <div class="mini-grid mb-4">
-                <div class="mini-stat">
-                    <p class="muted">6 Month Sales</p>
-                    <strong>Rs. {{ number_format($sixMonthSales, 0) }}</strong>
-                </div>
-                <div class="mini-stat">
-                    <p class="muted">6 Month Orders</p>
-                    <strong>{{ number_format($sixMonthOrders) }}</strong>
-                </div>
-                <div class="mini-stat">
-                    <p class="muted">vs Last Month</p>
-                    <strong class="{{ $growth === null ? '' : ($growth >= 0 ? 'text-emerald-500' : 'text-red-500') }}">
-                        @if($growth === null) — @else {{ $growth >= 0 ? '+' : '' }}{{ number_format($growth, 0) }}% @endif
-                    </strong>
-                </div>
+            <div class="mb-4 grid grid-cols-3 gap-1.5 sm:gap-2">
+                @foreach($miniStats as [$mLabel, $mValue, $mBg, $mText])
+                    <div class="min-w-0 rounded-xl p-2 sm:px-3 sm:py-2.5 {{ $mBg }}">
+                        <p class="muted text-[9px] sm:text-[10px]">{{ $mLabel }}</p>
+                        <strong class="mt-0.5 block break-words text-[11px] sm:text-[13px] {{ $mText }}">{{ $mValue }}</strong>
+                    </div>
+                @endforeach
             </div>
 
-            <div class="chart-box">
-                <canvas id="salesChart"></canvas>
+            <div class="relative h-[230px] w-full overflow-hidden sm:h-[280px]">
+                <canvas id="salesChart" class="!max-w-full"></canvas>
             </div>
         </section>
 
         {{-- RESERVATION STATUS --}}
-        <section class="surface rounded-xl p-4">
+        <section class="{{ $card }}">
             <div class="mb-4">
                 <h2 class="text-sm font-extrabold">Reservation Status</h2>
                 <p class="muted mt-1 text-[11px]">Share of all reservations</p>
             </div>
 
-            <div class="chart-box chart-box--donut">
-                <canvas id="reservationChart"></canvas>
+            <div class="relative mx-auto h-[190px] w-full max-w-[240px] sm:h-[210px]">
+                <canvas id="reservationChart" class="!max-w-full"></canvas>
             </div>
 
             <div class="mt-4 space-y-2 text-xs">
-                @foreach([
-                    ['Pending',   $pendingReservations,   '#f59e0b'],
-                    ['Confirmed', $confirmedReservations, '#0d9488'],
-                    ['Completed', $completedReservations, '#16a34a'],
-                    ['Cancelled', $cancelledReservations, '#ef4444'],
-                ] as [$l, $v, $c])
-                    <div class="flex items-center justify-between">
-                        <span><i class="legend-dot" style="background:{{ $c }}"></i> {{ $l }}</span>
+                @foreach($statusRows as [$l, $v, $p, $c])
+                    <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 hover:bg-amber-500/5">
+                        <span class="flex items-center gap-2"><i class="inline-block h-2.5 w-2.5 rounded-full" style="background:{{ $c }}"></i>{{ $l }}</span>
                         <strong>{{ number_format($v) }}</strong>
                     </div>
                 @endforeach
@@ -198,43 +213,37 @@
 
     {{-- RESERVATION OVERVIEW + COMPLETION --}}
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <section class="surface rounded-xl p-4 lg:col-span-2">
+        <section class="{{ $card }} lg:col-span-2">
             <div class="mb-4">
                 <h2 class="text-sm font-extrabold">Reservation Overview</h2>
                 <p class="muted mt-1 text-[11px]">Current reservation statistics</p>
             </div>
 
             <div class="space-y-4">
-                @foreach([
-                    ['Pending',   $pendingReservations,   $pendingPercent,   '#f59e0b'],
-                    ['Confirmed', $confirmedReservations, $confirmedPercent, '#0d9488'],
-                    ['Completed', $completedReservations, $completedPercent, '#16a34a'],
-                    ['Cancelled', $cancelledReservations, $cancelledPercent, '#ef4444'],
-                ] as $row)
+                @foreach($statusRows as [$l, $v, $p, $c])
                     <div>
                         <div class="mb-1.5 flex justify-between text-xs">
                             <span class="flex items-center gap-2">
-                                <span class="h-2 w-2 rounded-full" style="background:{{ $row[3] }}"></span>
-                                {{ $row[0] }}
+                                <span class="h-2 w-2 rounded-full" style="background:{{ $c }}"></span>{{ $l }}
                             </span>
-                            <strong>{{ $row[1] }}</strong>
+                            <strong>{{ $v }} <span class="muted font-medium">({{ round($p) }}%)</span></strong>
                         </div>
-                        <div class="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                            <div class="h-full rounded-full" style="width:{{ $row[2] }}%;background:{{ $row[3] }}"></div>
+                        <div class="h-2.5 overflow-hidden rounded-full bg-gray-200/70 dark:bg-gray-700">
+                            <div class="h-full rounded-full transition-all duration-700" style="width:{{ $p }}%;background:{{ $c }}"></div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </section>
 
-        <section class="surface rounded-xl p-4">
+        <section class="{{ $card }}">
             <h2 class="text-sm font-extrabold">Completion Rate</h2>
             <p class="muted mt-1 text-[11px]">Completed reservations</p>
 
             <div class="flex items-center justify-center py-5">
-                <div class="ring-track flex h-28 w-28 items-center justify-center rounded-full"
-                     style="background-image:conic-gradient(#d49a36 {{ $completionRate }}%, transparent 0);">
-                    <div class="ring-inner flex h-[88px] w-[88px] items-center justify-center rounded-full">
+                <div class="flex h-28 w-28 items-center justify-center rounded-full bg-amber-500/20"
+                     style="background-image:conic-gradient(#f59e0b {{ $completionRate }}%, transparent 0);">
+                    <div class="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-[var(--surface)]">
                         <span class="text-2xl font-extrabold">{{ $completionRate }}%</span>
                     </div>
                 </div>
@@ -247,24 +256,24 @@
     </div>
 
     {{-- RECENT RESERVATIONS --}}
-    <section class="surface overflow-hidden rounded-xl">
+    <section class="surface overflow-hidden rounded-2xl shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4 dark:border-gray-700">
             <div>
                 <h2 class="text-sm font-extrabold">Recent Reservations</h2>
                 <p class="muted mt-1 text-[11px]">Latest customer bookings</p>
             </div>
 
-            <a href="{{ route('admin.reservations.index') }}" class="gold text-xs font-bold"> View All <i class="fas fa-arrow-right ml-1"></i></a>
+            <a href="{{ route('admin.reservations.index') }}" class="gold text-xs font-bold">View All <i class="fas fa-arrow-right ml-1"></i></a>
         </div>
 
         <div class="overflow-x-auto">
             <table class="admin-table w-full min-w-[480px] text-left text-xs">
                 <thead>
                     <tr>
-                        <th class="px-3 py-3">Customer</th>
-                        <th class="px-3 py-3">Date</th>
-                        <th class="px-3 py-3">Guests</th>
-                        <th class="px-3 py-3">Status</th>
+                        <th class="px-4 py-3">Customer</th>
+                        <th class="px-4 py-3">Date</th>
+                        <th class="px-4 py-3">Guests</th>
+                        <th class="px-4 py-3">Status</th>
                     </tr>
                 </thead>
 
@@ -280,21 +289,13 @@
                             };
                         @endphp
                         <tr>
-                            <td class="px-3 py-3 font-semibold">
-                                {{ $reservation->name ?? $reservation->customer_name ?? 'Customer' }}
+                            <td class="px-4 py-3 font-semibold">{{ $reservation->name ?? $reservation->customer_name ?? 'Customer' }}</td>
+                            <td class="muted px-4 py-3">
+                                {{ $reservation->reservation_date ? \Carbon\Carbon::parse($reservation->reservation_date)->format('d M Y') : '—' }}
                             </td>
-                            <td class="muted px-3 py-3">
-                                {{ $reservation->reservation_date
-                                    ? \Carbon\Carbon::parse($reservation->reservation_date)->format('d M Y')
-                                    : '—' }}
-                            </td>
-                            <td class="muted px-3 py-3">
-                                {{ $reservation->guests ?? $reservation->number_of_guests ?? '—' }}
-                            </td>
-                            <td class="px-3 py-3">
-                                <span class="rounded-full px-2 py-1 text-[10px] font-bold capitalize {{ $statusClass }}">
-                                    {{ $status }}
-                                </span>
+                            <td class="muted px-4 py-3">{{ $reservation->guests ?? $reservation->number_of_guests ?? '—' }}</td>
+                            <td class="px-4 py-3">
+                                <span class="rounded-full px-2.5 py-1 text-[10px] font-bold capitalize {{ $statusClass }}">{{ $status }}</span>
                             </td>
                         </tr>
                     @empty
@@ -311,7 +312,7 @@
     </section>
 
     {{-- RECENT ORDERS --}}
-    <section class="surface overflow-hidden rounded-xl">
+    <section class="surface overflow-hidden rounded-2xl shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4 dark:border-gray-700">
             <div>
                 <h2 class="text-sm font-extrabold">Recent Orders</h2>
@@ -325,23 +326,21 @@
             <table class="admin-table w-full min-w-[480px] text-left text-xs">
                 <thead>
                     <tr>
-                        <th class="px-3 py-3">Order</th>
-                        <th class="px-3 py-3">Customer</th>
-                        <th class="px-3 py-3">Amount</th>
-                        <th class="px-3 py-3">Status</th>
+                        <th class="px-4 py-3">Order</th>
+                        <th class="px-4 py-3">Customer</th>
+                        <th class="px-4 py-3">Amount</th>
+                        <th class="px-4 py-3">Status</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     @forelse($recentOrders as $order)
                         <tr>
-                            <td class="px-3 py-3 font-semibold">{{ $order->order_number }}</td>
-                            <td class="px-3 py-3">{{ $order->customer?->name ?? 'Guest' }}</td>
-                            <td class="px-3 py-3 font-semibold">Rs. {{ number_format((float) $order->total, 2) }}</td>
-                            <td class="px-3 py-3">
-                                <span class="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-bold capitalize gold">
-                                    {{ $order->status }}
-                                </span>
+                            <td class="px-4 py-3 font-semibold">{{ $order->order_number }}</td>
+                            <td class="px-4 py-3">{{ $order->customer?->name ?? 'Guest' }}</td>
+                            <td class="px-4 py-3 font-semibold">Rs. {{ number_format((float) $order->total, 2) }}</td>
+                            <td class="px-4 py-3">
+                                <span class="gold rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold capitalize">{{ $order->status }}</span>
                             </td>
                         </tr>
                     @empty
@@ -353,26 +352,24 @@
     </section>
 
     {{-- MENU ITEMS --}}
-    <section class="surface rounded-xl p-4">
+    <section class="{{ $card }}">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-sm font-extrabold">Menu Items</h2>
                 <p class="muted mt-1 text-[11px]">Recently added restaurant dishes</p>
             </div>
 
-            <a href="{{ route('admin.menu-items.index') }}" class="gold text-xs font-bold"> Manage Menu <i class="fas fa-arrow-right ml-1"></i></a>
+            <a href="{{ route('admin.menu-items.index') }}" class="gold text-xs font-bold">Manage Menu <i class="fas fa-arrow-right ml-1"></i></a>
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             @forelse($popularMenuItems as $item)
-                <div class="menu-tile flex items-center gap-3 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+                <div class="flex items-center gap-3 rounded-xl border border-gray-200 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-amber-500/60 hover:shadow-md dark:border-gray-700">
 
                     @if($item->image)
-                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}"
-                             class="h-12 w-12 shrink-0 rounded-lg object-cover">
+                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="h-12 w-12 shrink-0 rounded-xl object-cover">
                     @else
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-sm text-[#172338]"
-                              style="background:linear-gradient(145deg,#ffe2a0,#d49a36)">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-orange-500 text-sm text-white">
                             <i class="fas fa-utensils"></i>
                         </span>
                     @endif
@@ -390,66 +387,6 @@
     </section>
 
 </div>
-
-{{-- STYLING --}}
-<style>
-.dash-page { min-width: 0; max-width: 100%; }
-.dash-page .surface { border-radius: 12px; }
-.dash-page .grid > *, .dash-page section, .dash-page .surface { min-width: 0; }
-
-.dash-page .admin-add-btn {
-    font-size: 12px !important;
-    padding: 9px 13px !important;
-    border-radius: 8px;
-}
-
-.dash-page .admin-table th,
-.dash-page .admin-table td { padding: 9px 12px; font-size: 11px; }
-
-.dash-page .menu-tile { transition: border-color .15s ease, transform .15s ease; }
-.dash-page .menu-tile:hover { border-color: rgba(212,154,54,.6); transform: translateY(-1px); }
-
-/* Segmented toggles */
-.dash-page .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: rgba(212,154,54,.12); }
-.dash-page .seg button {
-    font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
-    cursor: pointer; background: transparent; transition: all .15s ease;
-}
-.dash-page .seg button.on {
-    background: linear-gradient(145deg,#ffe2a0,#d49a36);
-    color: #172338;
-    box-shadow: 0 2px 6px rgba(212,154,54,.35);
-}
-
-/* Mini stats */
-.dash-page .mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.dash-page .mini-stat { padding: 10px 12px; border-radius: 10px; background: rgba(212,154,54,.08); min-width: 0; }
-.dash-page .mini-stat p { font-size: 10px; }
-.dash-page .mini-stat strong { display: block; margin-top: 2px; font-size: 13px; word-break: break-word; }
-
-/* Charts */
-.dash-page .chart-box { position: relative; height: 280px; width: 100%; overflow: hidden; }
-.dash-page .chart-box canvas { max-width: 100% !important; }
-.dash-page .chart-box--donut { height: 210px; max-width: 240px; margin-inline: auto; }
-.dash-page .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-
-/* Completion ring */
-.dash-page .ring-track { background-color: rgba(212,154,54,.18); }
-.dash-page .ring-inner { background: #ffffff; }
-.dark .dash-page .ring-inner,
-html[data-theme="dark"] .dash-page .ring-inner,
-body.dark .dash-page .ring-inner { background: #1f2a3d; }
-
-@media (max-width: 639px) {
-    .dash-page .mini-grid { gap: 6px; }
-    .dash-page .mini-stat { padding: 8px; }
-    .dash-page .mini-stat p { font-size: 9px; }
-    .dash-page .mini-stat strong { font-size: 11px; }
-    .dash-page .seg button { padding: 5px 9px; }
-    .dash-page .chart-box { height: 230px; }
-    .dash-page .chart-box--donut { height: 190px; }
-}
-</style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -488,11 +425,11 @@ body.dark .dash-page .ring-inner { background: #1f2a3d; }
 
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.parentElement.clientHeight || 280);
         if (type === 'line') {
-            grad.addColorStop(0, 'rgba(212,154,54,.45)');
-            grad.addColorStop(1, 'rgba(212,154,54,0)');
+            grad.addColorStop(0, 'rgba(245,158,11,.45)');
+            grad.addColorStop(1, 'rgba(245,158,11,0)');
         } else {
-            grad.addColorStop(0, '#ffe2a0');
-            grad.addColorStop(1, '#d49a36');
+            grad.addColorStop(0, '#fcd34d');
+            grad.addColorStop(1, '#f59e0b');
         }
 
         if (salesChart) salesChart.destroy();
@@ -503,14 +440,14 @@ body.dark .dash-page .ring-inner { background: #1f2a3d; }
                 datasets: [{
                     label: isMoney ? 'Sales' : 'Orders',
                     data: SERIES[metric],
-                    borderColor: '#d49a36',
+                    borderColor: '#f59e0b',
                     backgroundColor: grad,
                     borderWidth: type === 'line' ? 2.5 : 0,
                     fill: type === 'line',
                     tension: 0.4,
                     pointRadius: type === 'line' ? 3.5 : 0,
                     pointHoverRadius: 6,
-                    pointBackgroundColor: '#d49a36',
+                    pointBackgroundColor: '#f59e0b',
                     pointBorderColor: t.ring,
                     pointBorderWidth: 2,
                     borderRadius: 8,
@@ -590,8 +527,9 @@ body.dark .dash-page .ring-inner { background: #1f2a3d; }
         });
     }
 
+    // Toggle state lives in data-on (styled by Tailwind data-[on=true]: variants)
     function setActive(seg, attr, val) {
-        seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset[attr] === val));
+        seg.querySelectorAll('button').forEach(b => b.dataset.on = String(b.dataset[attr] === val));
     }
 
     document.getElementById('metricSeg').addEventListener('click', function (e) {
