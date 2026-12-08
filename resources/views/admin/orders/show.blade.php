@@ -63,6 +63,12 @@
     };
 @endphp
 
+@if(session('success'))
+    <div class="rounded-xl bg-green-500/10 p-3 text-xs text-green-600">
+        <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
+    </div>
+@endif
+
 <style>
 .order-page{color:var(--text)}
 .acrylic-card{
@@ -187,6 +193,22 @@
             <p class="text-sm mt-1" style="color:var(--muted)">Order #{{ $orderNumber }}</p>
         </div>
         <div class="order-actions flex flex-wrap gap-2">
+            @can('orders.edit')
+                @if($order->status === 'pending')
+                    <form action="{{ route('admin.orders.update-status', $order) }}" method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="confirmed">
+                        <button type="submit" class="gold-btn">
+                            <i class="fas fa-check-circle"></i> Confirm Order
+                        </button>
+                    </form>
+                @elseif($order->status === 'confirmed' && $order->receipt_token)
+                    <a href="{{ route('orders.receipt', $order->receipt_token) }}" class="white-gold-btn">
+                        <i class="fas fa-receipt"></i> Customer Receipt
+                    </a>
+                @endif
+            @endif
             <button onclick="window.print()" class="gold-btn">
                 <i class="fas fa-print"></i> Print Order Slip
             </button>

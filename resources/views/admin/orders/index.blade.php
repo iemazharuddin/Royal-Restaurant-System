@@ -316,6 +316,22 @@
 
                             <div class="flex items-center justify-end gap-1.5">
 
+                                @if($resource === 'orders' && $record->status === 'pending')
+                                    @can('orders.edit')
+                                        <form action="{{ route('admin.orders.update-status', $record->id) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="confirmed">
+                                            <button type="submit"
+                                                    class="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-[10px] font-bold text-white transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                                                    title="Confirm Order"
+                                                    aria-label="Confirm order {{ $recordLabel }}">
+                                                <i class="fas fa-check"></i> Confirm
+                                            </button>
+                                        </form>
+                                    @endcan
+                                @endif
+
                                 {{-- VIEW / SHOW --}}
                                 @if($resource === 'orders')
 

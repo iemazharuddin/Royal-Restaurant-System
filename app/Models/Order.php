@@ -10,6 +10,7 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number',
+        'receipt_token',
         'customer_id',
         'restaurant_table_id',
         'order_type',

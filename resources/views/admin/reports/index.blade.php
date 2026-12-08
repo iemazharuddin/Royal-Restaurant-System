@@ -56,20 +56,20 @@
     }
     $maxBreak = max(1, collect($breakdown)->max('value') ?? 1);
 
-    // ---------- Black-blue 3D card styles (same as dashboard) ----------
-    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    // ---------- Graphite cards with consistent accent colors ----------
+    $depth3d = 'shadow-[0_12px_30px_rgba(0,0,0,.24)] hover:-translate-y-1';
 
     $mainCards = [
-        ['Total Orders',       number_format((int) $totalOrders),                 'fa-shopping-bag', 'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
-        ['Completed Orders',   number_format((int) $completedOrders),             'fa-check-circle', 'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
-        ['Total Sales',        'Rs. ' . number_format((float) $totalSales, 2),    'fa-chart-line',   'from-[#6366f1] via-[#14184d] to-[#030614]'],
-        ['Payments Received',  'Rs. ' . number_format((float) $totalRevenue, 2),  'fa-wallet',       'from-[#06b6d4] via-[#08213f] to-[#030614]'],
+        ['Total Orders',       number_format((int) $totalOrders),                 'fa-shopping-bag', 'border-emerald-500/30', 'text-emerald-300', 'bg-emerald-400/10'],
+        ['Completed Orders',   number_format((int) $completedOrders),             'fa-check-circle', 'border-cyan-500/30',    'text-cyan-300',    'bg-cyan-400/10'],
+        ['Total Sales',        'Rs. ' . number_format((float) $totalSales, 2),    'fa-chart-line',   'border-violet-500/30',  'text-violet-300',  'bg-violet-400/10'],
+        ['Payments Received',  'Rs. ' . number_format((float) $totalRevenue, 2),  'fa-wallet',       'border-amber-500/30',   'text-amber-300',   'bg-amber-400/10'],
     ];
     $subCards = [
-        ['Pending Orders',   $pendingOrders,   'fa-clock',         'bg-sky-400/15 text-sky-300',       'border-l-sky-400'],
-        ['Cancelled Orders', $cancelledOrders, 'fa-times-circle',  'bg-indigo-400/15 text-indigo-300', 'border-l-indigo-400'],
-        ['Total Customers',  $totalCustomers,  'fa-users',         'bg-cyan-400/15 text-cyan-300',     'border-l-cyan-400'],
-        ['New Customers',    $newCustomers,    'fa-user-plus',     'bg-blue-400/15 text-blue-300',     'border-l-blue-400'],
+        ['Pending Orders',   $pendingOrders,   'fa-clock',         'bg-amber-400/10 text-amber-300',   'border-l-amber-400'],
+        ['Cancelled Orders', $cancelledOrders, 'fa-times-circle',  'bg-rose-400/10 text-rose-300',     'border-l-rose-400'],
+        ['Total Customers',  $totalCustomers,  'fa-users',         'bg-cyan-400/10 text-cyan-300',     'border-l-cyan-400'],
+        ['New Customers',    $newCustomers,    'fa-user-plus',     'bg-violet-400/10 text-violet-300', 'border-l-violet-400'],
     ];
 @endphp
 
@@ -136,20 +136,20 @@
         </div>
     </form>
 
-    {{-- MAIN CARDS (black-blue 3D) --}}
+    {{-- MAIN CARDS --}}
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach($mainCards as [$label, $value, $icon, $gradient])
-            <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-4 text-white transition duration-300 {{ $depth3d }}">
-                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
-                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
+        @foreach($mainCards as [$label, $value, $icon, $borderAccent, $iconColor, $iconBg])
+            <div class="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-[#151d19] via-[#101613] to-[#080b09] {{ $borderAccent }} p-4 text-white transition duration-300 {{ $depth3d }}">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/10 to-transparent"></span>
+                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full {{ $iconBg }} opacity-60 blur-xl"></span>
 
                 <div class="relative flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="text-xs font-medium text-blue-100/70">{{ $label }}</p>
+                        <p class="text-xs font-medium {{ $iconColor }}">{{ $label }}</p>
                         <h3 class="mt-2 break-words text-lg font-extrabold">{{ $value }}</h3>
                     </div>
 
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $iconBg }} text-sm shadow-[0_6px_10px_rgba(0,0,0,.35)] ring-1 ring-inset ring-white/10 {{ $iconColor }}">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
@@ -157,10 +157,10 @@
         @endforeach
     </div>
 
-    {{-- SECONDARY CARDS (black-blue 3D) --}}
+    {{-- SECONDARY CARDS --}}
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         @foreach($subCards as [$label, $value, $icon, $chip, $accent])
-            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#122354] to-[#060b1c] p-4 text-white transition duration-300 {{ $depth3d }}">
+            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#151d19] to-[#090d0b] p-4 text-white transition duration-300 {{ $depth3d }}">
                 <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></span>
 
                 <div class="relative flex items-center justify-between gap-2">
@@ -355,7 +355,7 @@
     </div>
 
     {{-- FOOTER --}}
-    <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#13224f] via-[#0a1230] to-[#030614] p-4 text-white shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.15)]">
+    <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#151d19] via-[#0e1411] to-[#080b09] p-4 text-white shadow-[0_18px_36px_rgba(0,0,0,.35)]">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-sm font-bold">Report Summary</h3>
@@ -422,9 +422,9 @@
     padding: 8px 10px;
     font-size: 12px;
     box-sizing: border-box;
-    background-color: #ffffff !important;
-    color: #172338 !important;
-    border: 1px solid #e3d9c6 !important;
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 8px;
     color-scheme: light;
     -webkit-appearance: none;
@@ -435,9 +435,9 @@
 .dark .reports-page input.date-input,
 html[data-theme="dark"] .reports-page input.date-input,
 body.dark .reports-page input.date-input {
-    background-color: #1f2a3d !important;
-    color: #f5f5f5 !important;
-    border-color: #3a475e !important;
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    border-color: var(--border) !important;
     color-scheme: dark;
 }
 
@@ -583,7 +583,7 @@ span.flatpickr-weekday { color: #b9812a; font-weight: 700; font-size: 11px; }
 /* dark admin theme */
 .dark .flatpickr-calendar,
 html[data-theme="dark"] .flatpickr-calendar,
-body.dark .flatpickr-calendar { background: #1f2a3d; border-color: #3a475e; }
+body.dark .flatpickr-calendar { background: #111815; border-color: #26332c; }
 .dark .flatpickr-months .flatpickr-month,
 .dark .flatpickr-current-month .flatpickr-monthDropdown-months,
 .dark .flatpickr-current-month input.cur-year,
@@ -596,8 +596,8 @@ body.dark .flatpickr-day { color: #f5f5f5; fill: #f5f5f5; }
 .dark .flatpickr-day.prevMonthDay,
 .dark .flatpickr-day.nextMonthDay { color: rgba(245,245,245,.3); }
 .dark .flatpickr-day.selected { color: #172338; }
-.dark .flatpickr-calendar .fp-footer { border-top-color: #3a475e; }
-.dark .flatpickr-current-month .flatpickr-monthDropdown-months { background: #1f2a3d; }
+.dark .flatpickr-calendar .fp-footer { border-top-color: #26332c; }
+.dark .flatpickr-current-month .flatpickr-monthDropdown-months { background: #111815; }
 
 @media (max-width: 639px) {
     .flatpickr-calendar { max-width: calc(100vw - 20px); }
@@ -728,7 +728,7 @@ body.dark .flatpickr-day { color: #f5f5f5; fill: #f5f5f5; }
     }
     function theme() {
         return isDark()
-            ? { text: '#aab4c5', grid: 'rgba(255,255,255,.07)', tipBg: '#0f1726', tipText: '#fff', ring: '#1f2a3d' }
+            ? { text: '#aab4c5', grid: 'rgba(255,255,255,.07)', tipBg: '#111815', tipText: '#fff', ring: '#26332c' }
             : { text: '#6b7280', grid: 'rgba(23,35,56,.07)',   tipBg: '#172338', tipText: '#fff', ring: '#ffffff' };
     }
     function money(v) { return 'Rs. ' + Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 }); }

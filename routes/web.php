@@ -21,6 +21,7 @@ use App\Http\Controllers\StaffProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\FirebaseAuthController;
 
@@ -54,6 +55,10 @@ Route::post('/reservation', [ReservationController::class, 'store'])
 // Public customer order submission.
 Route::post('/orders', [OrderController::class, 'publicStore'])
     ->name('orders.store');
+
+Route::get('/orders/receipt/{receiptToken}', [OrderController::class, 'publicReceipt'])
+    ->where('receiptToken', '[A-Za-z0-9]{64}')
+    ->name('orders.receipt');
 
 // Public customer feedback submission.
 Route::post('/feedback', [ReviewController::class, 'store'])
@@ -97,6 +102,9 @@ Route::middleware('auth')
             ->name('dashboard');
 
         Route::resource('roles', RoleController::class);
+        Route::resource('users', UserController::class)
+            ->only(['index', 'create', 'store'])
+            ->middleware('module:users');
 
         Route::patch('roles/{role}/permission-toggle', [RoleController::class, 'togglePermission'])
             ->middleware('can:roles.edit')
@@ -128,7 +136,7 @@ Route::middleware('auth')
             ->name('orders.invoice');
 
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])
-            ->middleware('module:orders')
+            ->middleware('can:orders.edit')
             ->name('orders.update-status');
 
         Route::get('orders/{order}', [OrderController::class, 'show'])
@@ -144,7 +152,6 @@ Route::middleware('auth')
             ->middleware('module:tables');
 
         Route::resource('payments', PaymentController::class)
-            ->except(['show'])
             ->middleware('module:payments');
 
         Route::resource('offers', OfferController::class)

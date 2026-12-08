@@ -24,6 +24,7 @@
 
     $managementMenu = [
         ['admin.staff.index',        'admin.staff.*',          'fa-user-tie',       'Staff',            'staff',         'staff.view'],
+        ['admin.users.index',        'admin.users.*',          'fa-users-cog',      'Users',            'users',         'users.view'],
         ['admin.roles.index',        'admin.roles.*',          'fa-user-shield',    'Roles & Permissions', 'roles',      'roles.view'],
         ['admin.settings.index',     'admin.settings.*',       'fa-gear',           'Settings',         'settings',      'settings.view'],
     ];

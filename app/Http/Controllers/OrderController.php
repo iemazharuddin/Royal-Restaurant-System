@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\MenuItem;
 use App\Models\RestaurantTable;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,25 @@ class OrderController extends AdminResourceController
             ->with('success', 'Order ' . $order->order_number . ' status updated to ' . ucfirst($validated['status']) . '.');
     }
 
+    /** Display the customer-facing order receipt. */
+    public function publicReceipt(string $receiptToken)
+    {
+        $order = Order::query()
+            ->where('receipt_token', $receiptToken)
+            ->with('customer')
+            ->firstOrFail();
+
+        $settings = Setting::query()
+            ->whereIn('key', ['restaurant_name', 'logo'])
+            ->pluck('value', 'key');
+
+        return view('orders.receipt', [
+            'order' => $order,
+            'restaurantName' => $settings->get('restaurant_name') ?: 'Royal Restaurant',
+            'restaurantLogo' => $settings->get('logo'),
+        ]);
+    }
+
     /** Display a printable invoice for an order. */
     public function printInvoice(Order $order)
     {
@@ -223,6 +243,7 @@ class OrderController extends AdminResourceController
 
             return Order::create([
                 'order_number' => $this->generateOrderNumber(),
+                'receipt_token' => Str::random(64),
                 'customer_id' => $customer->id,
                 'restaurant_table_id' => null,
                 'order_type' => 'delivery',
@@ -237,8 +258,8 @@ class OrderController extends AdminResourceController
         });
 
         return redirect()
-            ->route('home')
-            ->with('success', 'Your order has been placed successfully. Order number: ' . $order->order_number);
+            ->route('orders.receipt', $order->receipt_token)
+            ->with('success', 'Your order has been placed successfully. It will be confirmed by the restaurant shortly.');
     }
 
     private function generateOrderNumber(): string

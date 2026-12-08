@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class PaymentController extends AdminResourceController
 {
@@ -104,6 +105,13 @@ class PaymentController extends AdminResourceController
             ->get(['id', 'order_number'])
             ->pluck('order_number', 'id')
             ->toArray();
+    }
+
+    public function show(Payment $payment): View
+    {
+        $payment->load('order.customer');
+
+        return view('admin.payments.show', compact('payment'));
     }
 
     /**

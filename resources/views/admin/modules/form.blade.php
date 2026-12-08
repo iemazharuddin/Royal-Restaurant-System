@@ -110,10 +110,10 @@
         justify-content: center;
         gap: 7px;
         padding: 10px 16px;
-        border: 1px solid #eadfc5;
+        border: 1px solid var(--border);
         border-radius: 11px;
-        background: #fff;
-        color: #94702c;
+        background: var(--surface);
+        color: var(--gold);
         font-size: 12px;
         font-weight: 800;
         box-shadow: 0 3px 9px rgba(90,70,30,.05);
@@ -121,8 +121,8 @@
     }
 
     .white-gold-btn:hover {
-        background: #fff9e9;
-        border-color: #d6b45c;
+        background: rgba(214,173,105,.08);
+        border-color: var(--gold);
         transform: translateY(-1px);
     }
 
@@ -150,7 +150,7 @@
                 Management
             </p>
 
-            <h1 class="mt-1 text-xl font-extrabold text-[#302a20] sm:text-2xl"
+            <h1 class="mt-1 text-xl font-extrabold sm:text-2xl"
                 style="font-family:'Playfair Display',serif;">
                 {{ $formTitle }}
             </h1>
@@ -169,7 +169,7 @@
 
     {{-- Success Message --}}
     @if(session('success'))
-        <div class="rounded-xl border border-green-200 bg-green-50 p-3 text-xs text-green-700">
+        <div class="rounded-xl border border-green-500/20 bg-green-500/10 p-3 text-xs text-green-700 dark:text-green-300">
             <i class="fas fa-check-circle mr-2"></i>
             {{ session('success') }}
         </div>
@@ -177,7 +177,7 @@
 
     {{-- Validation Errors --}}
     @if($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div class="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-300">
             <strong>
                 <i class="fas fa-exclamation-circle mr-1"></i>
                 Please fix the following errors:
@@ -192,19 +192,19 @@
     @endif
 
     {{-- Form Card --}}
-    <section class="surface admin-detail-card !rounded-2xl border border-[#eee4ce] p-4 shadow-[0_5px_20px_rgba(90,70,30,.05)] sm:p-5">
+    <section class="surface admin-detail-card !rounded-2xl border border-[var(--border)] p-4 shadow-[0_5px_20px_rgba(0,0,0,.18)] sm:p-5">
 
         {{-- Card Heading --}}
         <div class="mb-4 flex items-center gap-2.5 border-b pb-4"
              style="border-color:var(--border);">
 
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm text-[#785819] shadow-md"
-                 style="background:linear-gradient(135deg,#f8e9bd,#d6b45c);">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm text-[#1b211a] shadow-md"
+                 style="background:linear-gradient(135deg,#efd39a,#d6ad69);">
                 <i class="fas {{ $isEditing ? 'fa-pen-to-square' : 'fa-plus' }}"></i>
             </div>
 
             <div>
-                <h2 class="text-base font-bold leading-tight text-[#302a20]">
+                <h2 class="text-base font-bold leading-tight">
                     {{ $isEditing ? 'Update Information' : 'New Information' }}
                 </h2>
                 <p class="muted text-[11px]">

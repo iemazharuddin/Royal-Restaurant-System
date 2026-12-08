@@ -1,16 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#111c18">
+    <meta name="theme-color" content="#090d0b">
 
     <title>@yield('title', 'Admin Panel') | Royal Restaurant</title>
 
     <script>
-        const savedTheme = localStorage.getItem('royal-theme') || 'light';
+        const savedTheme = localStorage.getItem('royal-theme-v2') || 'dark';
         document.documentElement.setAttribute('data-theme', savedTheme);
 
         if (localStorage.getItem('royal-sidebar') === 'collapsed'
@@ -49,19 +48,16 @@
         }
 
         [data-theme="dark"] {
-            --bg: #0c1511;
-            --surface: #16231c;
+            --bg: #090d0b;
+            --surface: #111815;
             --text: #f5f2ea;
-            --muted: #aeb5ad;
-            --border: #2a3b31;
+            --muted: #9da9a2;
+            --border: #26332c;
             color-scheme: dark;
         }
 
         @layer components {
-            .surface {
-                @apply rounded-[18px] border bg-white dark:bg-[#16231c]
-                border-[#ded9cd] dark:border-[#2a3b31];
-            }
+            .surface { @apply rounded-[18px] border border-[var(--border)] bg-[var(--surface)]; }
 
             .muted { color: var(--muted); }
             .gold { color: var(--gold); }
@@ -82,15 +78,11 @@
                 @apply w-full border-separate border-spacing-0;
             }
 
-            .admin-table th {
-                @apply bg-[#f8f5ee] dark:bg-[#0c1511]
-                text-[#777a73] dark:text-[#aeb5ad] font-bold;
-            }
+            .admin-table th { @apply bg-[var(--bg)] text-[var(--muted)] font-bold; }
 
             .admin-table th,
             .admin-table td {
-                @apply border-b border-[#ded9cd] dark:border-[#2a3b31]
-                px-4 py-3;
+                @apply border-b border-[var(--border)] px-4 py-3;
             }
         }
 
@@ -198,7 +190,7 @@
     @stack('styles')
 </head>
 
-<body class="min-h-screen w-full flex bg-[#f8f5ee] text-[#111c18] dark:bg-[#0c1511] dark:text-[#f5f2ea] font-sans">
+<body class="min-h-screen w-full flex bg-[var(--bg)] text-[var(--text)] font-sans">
 
 @php
     $user = auth()->user();
@@ -231,7 +223,7 @@
     class="fixed inset-y-0 left-0 z-50 w-[236px] max-w-[85vw]
     flex flex-col overflow-y-auto text-white
     -translate-x-full lg:translate-x-0 transition-transform duration-300
-    bg-gradient-to-b from-[#1a2a22] via-[#111c18] to-[#0c1511]">
+    bg-gradient-to-b from-[#17211c] via-[#0d1310] to-[#080b09]">
 
     <div class="flex items-center gap-3 px-4 py-4 border-b border-white/10">
         <span class="grid h-10 w-10 place-items-center border border-gold
@@ -313,11 +305,11 @@
 
     <header class="sticky top-0 z-30 shrink-0 flex items-center justify-between
         gap-3 px-3 sm:px-5 md:px-8 py-3 sm:py-4 border-b
-        bg-white dark:bg-[#16231c] border-[#ded9cd] dark:border-[#2a3b31]">
+        bg-[var(--surface)] border-[var(--border)]">
 
         <div class="flex items-center gap-3 min-w-0">
             <button id="sidebarToggle" onclick="toggleSidebar()"
-                class="h-10 w-10 shrink-0 rounded-xl bg-[#111c18] text-white">
+                class="h-10 w-10 shrink-0 rounded-xl bg-[#111815] text-white">
                 <i id="sidebarToggleIcon" class="fas fa-bars"></i>
             </button>
 
@@ -333,7 +325,7 @@
 
         <div class="flex items-center gap-2 shrink-0">
             <button onclick="toggleTheme()"
-                class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 rounded-xl border border-[var(--border)]">
                 <i id="themeIcon" class="fas fa-moon"></i>
             </button>
 
@@ -342,12 +334,12 @@
             </span>
 
             <button onclick="toggleFullscreen()"
-                class="h-10 w-10 rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 rounded-xl border border-[var(--border)]">
                 <i id="fullscreenIcon" class="fas fa-expand"></i>
             </button>
 
             <a href="{{ route('profile.edit') }}"
-                class="h-10 w-10 grid place-items-center rounded-xl border border-[#ded9cd] dark:border-[#2a3b31]">
+                class="h-10 w-10 grid place-items-center rounded-xl border border-[var(--border)]">
                 <i class="fas fa-user"></i>
             </a>
         </div>
@@ -358,7 +350,7 @@
     </div>
 
     <footer class="mt-auto shrink-0 w-full px-4 py-5 sm:py-6
-        border-t border-[#ded9cd] dark:border-[#2a3b31]
+        border-t border-[var(--border)]
         text-center text-xs muted">
 
         © {{ date('Y') }}
@@ -448,7 +440,7 @@
             ? 'light' : 'dark';
 
         root.setAttribute('data-theme', next);
-        localStorage.setItem('royal-theme', next);
+        localStorage.setItem('royal-theme-v2', next);
         updateThemeIcon();
     }
 

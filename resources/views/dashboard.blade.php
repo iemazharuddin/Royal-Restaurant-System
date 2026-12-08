@@ -67,18 +67,18 @@
     $sixMonthSales  = array_sum(array_column($months, 'sales'));
     $sixMonthOrders = array_sum(array_column($months, 'orders'));
 
-    // ---- Card colors (full class names so Tailwind can detect them) ----
+    // ---- Card accents (full class names so Tailwind can detect them) ----
     $mainCards = [
-        ['Total Reservations', number_format((int) $totalReservations), 'fa-calendar-check', 'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
-        ['Orders',             number_format((int) $totalOrders),       'fa-receipt',        'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
-        ['Customers',          number_format((int) $totalCustomers),    'fa-users',          'from-[#6366f1] via-[#14184d] to-[#030614]'],
-        ['Revenue (Rs.)',      number_format((float) $totalRevenue, 2), 'fa-coins',          'from-[#06b6d4] via-[#08213f] to-[#030614]'],
+        ['Total Reservations', number_format((int) $totalReservations), 'fa-calendar-check', 'border-emerald-500/30', 'text-emerald-300', 'bg-emerald-400/10'],
+        ['Orders',             number_format((int) $totalOrders),       'fa-receipt',        'border-cyan-500/30',    'text-cyan-300',    'bg-cyan-400/10'],
+        ['Customers',          number_format((int) $totalCustomers),    'fa-users',          'border-violet-500/30',  'text-violet-300',  'bg-violet-400/10'],
+        ['Revenue (Rs.)',      number_format((float) $totalRevenue, 2), 'fa-coins',          'border-amber-500/30',   'text-amber-300',   'bg-amber-400/10'],
     ];
     $subCards = [
-        ['Menu Items',       $totalMenuItems,  'fa-utensils',    'bg-sky-400/15 text-sky-300',       'border-l-sky-400'],
-        ['Categories',       $totalCategories, 'fa-layer-group', 'bg-indigo-400/15 text-indigo-300', 'border-l-indigo-400'],
-        ['Contact Messages', $totalContacts,   'fa-envelope',    'bg-cyan-400/15 text-cyan-300',     'border-l-cyan-400'],
-        ['Reviews',          $totalReviews,    'fa-star',        'bg-blue-400/15 text-blue-300',     'border-l-blue-400'],
+        ['Menu Items',       $totalMenuItems,  'fa-utensils',    'bg-emerald-400/10 text-emerald-300', 'border-l-emerald-400'],
+        ['Categories',       $totalCategories, 'fa-layer-group', 'bg-violet-400/10 text-violet-300',   'border-l-violet-400'],
+        ['Contact Messages', $totalContacts,   'fa-envelope',    'bg-cyan-400/10 text-cyan-300',       'border-l-cyan-400'],
+        ['Reviews',          $totalReviews,    'fa-star',        'bg-amber-400/10 text-amber-300',     'border-l-amber-400'],
     ];
     $miniStats = [
         ['6 Month Sales',  'Rs. ' . number_format($sixMonthSales, 0), 'bg-amber-500/10',   ''],
@@ -88,16 +88,16 @@
     ];
 
     $segBtn = 'cursor-pointer rounded-lg px-3 py-1.5 text-[11px] font-bold transition data-[on=true]:bg-gradient-to-br data-[on=true]:from-amber-300 data-[on=true]:to-amber-600 data-[on=true]:text-[#172338] data-[on=true]:shadow-md data-[on=true]:shadow-amber-500/30';
-    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    $depth3d = 'shadow-[0_12px_30px_rgba(0,0,0,.24)] hover:-translate-y-1';
     $card   = 'surface min-w-0 rounded-2xl p-4 shadow-sm';
 @endphp
 
 <div class="min-w-0 max-w-full space-y-5">
 
     {{-- WELCOME BANNER --}}
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13224f] via-[#0a1230] to-[#030614] p-5 text-white shadow-[0_20px_35px_-12px_rgba(3,10,40,.8),inset_0_1px_0_rgba(255,255,255,.15)] sm:p-6">
-        <span class="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-blue-500/25 blur-2xl"></span>
-        <span class="pointer-events-none absolute -bottom-14 left-1/3 h-36 w-36 rounded-full bg-cyan-400/10 blur-2xl"></span>
+    <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#151d19] via-[#0e1411] to-[#080b09] p-5 text-white shadow-[0_18px_36px_rgba(0,0,0,.35)] sm:p-6">
+        <span class="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-amber-400/15 blur-2xl"></span>
+        <span class="pointer-events-none absolute -bottom-14 left-1/3 h-36 w-36 rounded-full bg-emerald-400/10 blur-2xl"></span>
 
         <div class="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -113,20 +113,20 @@
         </div>
     </div>
 
-    {{-- MAIN STAT CARDS (black-blue 3D) --}}
+    {{-- MAIN STAT CARDS --}}
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-        @foreach($mainCards as [$label, $value, $icon, $gradient])
-            <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
-                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
-                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
+        @foreach($mainCards as [$label, $value, $icon, $borderAccent, $iconColor, $iconBg])
+            <div class="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-[#151d19] via-[#101613] to-[#080b09] {{ $borderAccent }} p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/10 to-transparent"></span>
+                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full {{ $iconBg }} opacity-60 blur-xl"></span>
 
                 <div class="relative flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-medium text-blue-100/70 sm:text-xs">{{ $label }}</p>
+                        <p class="text-[11px] font-medium {{ $iconColor }} sm:text-xs">{{ $label }}</p>
                         <h3 class="mt-2 truncate text-lg font-extrabold sm:text-xl">{{ $value }}</h3>
                     </div>
 
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $iconBg }} text-sm shadow-[0_6px_10px_rgba(0,0,0,.35)] ring-1 ring-inset ring-white/10 {{ $iconColor }}">
                         <i class="fas {{ $icon }}"></i>
                     </span>
                 </div>
@@ -134,10 +134,10 @@
         @endforeach
     </div>
 
-    {{-- SUB STAT CARDS (black-blue 3D) --}}
+    {{-- SUB STAT CARDS --}}
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         @foreach($subCards as [$label, $value, $icon, $chip, $accent])
-            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#122354] to-[#060b1c] p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
+            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#151d19] to-[#090d0b] p-3.5 text-white transition duration-300 {{ $depth3d }} sm:p-4">
                 <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></span>
 
                 <div class="relative flex items-center justify-between gap-2">
@@ -412,7 +412,7 @@
     }
     function theme() {
         return isDark()
-            ? { text: '#aab4c5', grid: 'rgba(255,255,255,.07)', tipBg: '#0f1726', tipText: '#fff', ring: '#1f2a3d' }
+            ? { text: '#aab4c5', grid: 'rgba(255,255,255,.07)', tipBg: '#111815', tipText: '#fff', ring: '#26332c' }
             : { text: '#6b7280', grid: 'rgba(23,35,56,.07)',   tipBg: '#172338', tipText: '#fff', ring: '#ffffff' };
     }
     function short(v) { return v >= 1000000 ? (v/1000000).toFixed(1) + 'M' : v >= 1000 ? (v/1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : v; }
