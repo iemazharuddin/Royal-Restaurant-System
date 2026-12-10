@@ -72,14 +72,15 @@
 <style>
 .order-page{color:var(--text)}
 .acrylic-card{
-    position:relative;overflow:hidden;padding:15px;
-    min-height:108px;border-radius:15px;
-    background:linear-gradient(145deg,#292929,#111,#080808);
-    border:1px solid #393939;
-    box-shadow:inset 0 1px 1px #ffffff20,0 7px 18px #0004;
+    position:relative;overflow:hidden;padding:16px;
+    min-height:112px;border-radius:16px;
+    background:linear-gradient(145deg,#172033 0%,#111827 58%,#0b1120 100%);
+    border:1px solid #26344a;
+    color:#f5f7fb;
+    box-shadow:0 10px 24px rgba(8,14,24,.14);
     transition:.25s
 }
-.acrylic-card:hover{transform:translateY(-3px)}
+.acrylic-card:hover{transform:translateY(-2px);border-color:#3a4a63}
 .acrylic-card:after{
     content:"";position:absolute;width:100px;height:100px;
     right:-40px;top:-50px;border-radius:50%;

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#090d0b">
+    <meta name="theme-color" content="#07100b">
 
     <title>@yield('title', 'Admin Panel') | Royal Restaurant</title>
 
@@ -40,19 +40,19 @@
     <style type="text/tailwindcss">
         :root {
             --gold: #d6ad69;
-            --bg: #f8f5ee;
-            --surface: #fff;
-            --text: #111c18;
-            --muted: #777a73;
-            --border: #ded9cd;
+            --bg: #edf1f7;
+            --surface: #ffffff;
+            --text: #111827;
+            --muted: #667085;
+            --border: #d7deea;
         }
 
         [data-theme="dark"] {
-            --bg: #090d0b;
-            --surface: #111815;
-            --text: #f5f2ea;
-            --muted: #9da9a2;
-            --border: #26332c;
+            --bg: #080e18;
+            --surface: #101827;
+            --text: #f5f7fb;
+            --muted: #9aa7ba;
+            --border: #26344a;
             color-scheme: dark;
         }
 
@@ -63,8 +63,8 @@
             .gold { color: var(--gold); }
 
             .admin-add-btn {
-                @apply rounded-xl px-4 py-2.5 font-bold text-[#111c18]
-                bg-gradient-to-r from-[#efd39a] via-[#d6ad69] to-[#a17b41]
+                @apply rounded-xl px-4 py-2.5 font-bold text-[#172338]
+                    bg-[#d6ad69]
                 hover:-translate-y-0.5 transition;
             }
 
@@ -84,6 +84,228 @@
             .admin-table td {
                 @apply border-b border-[var(--border)] px-4 py-3;
             }
+        }
+
+        #adminMain .surface,
+        #adminMain .panel {
+            border: 1px solid var(--border) !important;
+            border-radius: 16px !important;
+            background-color: var(--surface) !important;
+            color: var(--text);
+        }
+
+        #adminMain .admin-stat-card {
+            display: flex;
+            min-height: 112px;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border: 1px solid #26344a !important;
+            border-radius: 16px !important;
+            padding: 16px !important;
+            color: #f5f7fb !important;
+            background: linear-gradient(145deg, #172033 0%, #111827 58%, #0b1120 100%) !important;
+            box-shadow: 0 10px 24px rgba(8, 14, 24, .14);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        #adminMain .admin-stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #3a4a63 !important;
+            box-shadow: 0 14px 28px rgba(8, 14, 24, .18);
+        }
+
+        #adminMain .admin-stat-card--xl {
+            display: none;
+        }
+
+        @media (min-width: 1280px) {
+            #adminMain .admin-stat-card--xl {
+                display: flex;
+            }
+        }
+
+        #adminMain .admin-stat-label {
+            color: #9aa7ba !important;
+        }
+
+        #adminMain .admin-stat-icon {
+            width: 40px !important;
+            height: 40px !important;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px !important;
+            color: #d6ad69 !important;
+            background: rgba(214, 173, 105, .10) !important;
+            border: 1px solid rgba(214, 173, 105, .08);
+        }
+
+        #adminMain .admin-stat-card:nth-child(1) .admin-stat-icon {
+            color: #f6c65b !important;
+            background: rgba(245, 158, 11, .10) !important;
+            border-color: rgba(245, 158, 11, .10) !important;
+        }
+
+        #adminMain .admin-stat-card:nth-child(2) .admin-stat-icon {
+            color: #60a5fa !important;
+            background: rgba(59, 130, 246, .10) !important;
+            border-color: rgba(59, 130, 246, .10) !important;
+        }
+
+        #adminMain .admin-stat-card:nth-child(3) .admin-stat-icon {
+            color: #34d399 !important;
+            background: rgba(16, 185, 129, .10) !important;
+            border-color: rgba(16, 185, 129, .10) !important;
+        }
+
+        #adminMain .admin-stat-card:nth-child(4) .admin-stat-icon {
+            color: #c084fc !important;
+            background: rgba(168, 85, 247, .10) !important;
+            border-color: rgba(168, 85, 247, .10) !important;
+        }
+
+        #adminMain button {
+            display: inline-flex !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            border-radius: 12px !important;
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+            box-sizing: border-box;
+        }
+
+        #adminMain button:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+            transform: none;
+        }
+
+        #adminMain button[class~="h-8"][class~="w-8"] {
+            width: 32px !important;
+            height: 32px !important;
+            padding: 0 !important;
+            border-radius: 10px !important;
+        }
+
+        #adminMain button[class~="h-10"][class~="w-10"] {
+            width: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+        }
+
+        #adminMain a[class~="h-8"][class~="w-8"] {
+            display: inline-flex !important;
+            width: 32px !important;
+            height: 32px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            border-radius: 10px !important;
+        }
+
+        #adminMain a[class~="h-10"][class~="w-10"] {
+            width: 36px !important;
+            height: 36px !important;
+            padding: 0 !important;
+            border-radius: 12px !important;
+        }
+
+        #adminMain .admin-add-btn,
+        #adminMain .admin-danger-btn,
+        #adminMain .gold-btn,
+        #adminMain .white-gold-btn,
+        #adminMain .menu-gold-btn,
+        #adminMain .menu-danger-btn,
+        #adminMain .res-gold-btn {
+            display: inline-flex !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            border-radius: 12px !important;
+            padding: 8px 12px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+            text-decoration: none !important;
+            box-sizing: border-box;
+        }
+
+        #adminMain .admin-add-btn,
+        #adminMain .gold-btn,
+        #adminMain .menu-gold-btn,
+        #adminMain .res-gold-btn {
+            border: 1px solid transparent !important;
+            color: #172338 !important;
+            background: #d6ad69 !important;
+            box-shadow: 0 4px 12px rgba(161, 123, 65, .24) !important;
+        }
+
+        #adminMain .admin-danger-btn,
+        #adminMain .menu-danger-btn {
+            border: 1px solid transparent !important;
+            color: #fff !important;
+            background: linear-gradient(135deg, #ef4444, #b91c1c) !important;
+            box-shadow: 0 4px 12px rgba(185, 28, 28, .2) !important;
+        }
+
+        #adminMain .white-gold-btn {
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            background: var(--surface) !important;
+            box-shadow: none !important;
+        }
+
+        #adminMain .reports-page .range-chip,
+        #adminMain .reports-page .seg button {
+            display: inline-flex !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+            padding: 8px 12px !important;
+            color: var(--text) !important;
+            background: var(--surface) !important;
+            box-shadow: none !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            line-height: 1.25 !important;
+        }
+
+        #adminMain .reports-page .range-chip.is-active,
+        #adminMain .reports-page .seg button.on {
+            border-color: transparent !important;
+            color: #172338 !important;
+            background: #d6ad69 !important;
+        }
+
+        #adminMain .admin-add-btn:hover,
+        #adminMain .gold-btn:hover,
+        #adminMain .menu-gold-btn:hover,
+        #adminMain .res-gold-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        #adminMain a[class~="h-8"][class~="w-8"]:hover,
+        #adminMain a[class~="h-10"][class~="w-10"]:hover { filter: brightness(1.05); }
+
+        #adminMain .admin-add-btn:disabled,
+        #adminMain .admin-danger-btn:disabled,
+        #adminMain .gold-btn:disabled,
+        #adminMain .white-gold-btn:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+            transform: none;
         }
 
         html, body {
@@ -209,6 +431,7 @@
         ['admin.reviews.index', 'admin.reviews.*', 'fa-comments', 'Feedback Management'],
         ['admin.gallery.index', 'admin.gallery.*', 'fa-images', 'Gallery'],
         ['admin.staff.index', 'admin.staff.*', 'fa-user-tie', 'Staff'],
+        ['admin.users.index', 'admin.users.*', 'fa-users-cog', 'User Management'],
         ['admin.roles.index', 'admin.roles.*', 'fa-user-shield', 'Roles & Permissions'],
         ['admin.reports.index', 'admin.reports.index', 'fa-chart-line', 'Reports'],
         ['admin.notifications.index', 'admin.notifications.*', 'fa-bell', 'Notifications'],
@@ -223,7 +446,7 @@
     class="fixed inset-y-0 left-0 z-50 w-[236px] max-w-[85vw]
     flex flex-col overflow-y-auto text-white
     -translate-x-full lg:translate-x-0 transition-transform duration-300
-    bg-gradient-to-b from-[#17211c] via-[#0d1310] to-[#080b09]">
+    bg-gradient-to-b from-[#101827] via-[#0c1421] to-[#080e18]">
 
     <div class="flex items-center gap-3 px-4 py-4 border-b border-white/10">
         <span class="grid h-10 w-10 place-items-center border border-gold
@@ -249,7 +472,7 @@
         @foreach($navItems as [$routeName, $pattern, $icon, $label])
             @if(Route::has($routeName))
                 <a href="{{ route($routeName) }}"
-                   onclick="closeSidebar()"
+                   onclick="rememberSidebarScroll(); closeSidebar()"
                    class="flex items-center gap-3 rounded-xl px-3 py-2.5
                    text-xs font-semibold transition hover:bg-white/10
                    {{ request()->routeIs($pattern)
@@ -309,7 +532,7 @@
 
         <div class="flex items-center gap-3 min-w-0">
             <button id="sidebarToggle" onclick="toggleSidebar()"
-                class="h-10 w-10 shrink-0 rounded-xl bg-[#111815] text-white">
+                class="h-10 w-10 shrink-0 rounded-xl bg-[#101827] text-white">
                 <i id="sidebarToggleIcon" class="fas fa-bars"></i>
             </button>
 
@@ -397,8 +620,17 @@
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('overlay');
     const deleteDialog = document.getElementById('confirmDeleteDialog');
+    const savedSidebarScroll = Number(sessionStorage.getItem('royal-sidebar-scroll'));
 
     let pendingDeleteForm = null;
+
+    if (Number.isFinite(savedSidebarScroll) && savedSidebarScroll >= 0) {
+        sidebar.scrollTop = savedSidebarScroll;
+    }
+
+    function rememberSidebarScroll() {
+        sessionStorage.setItem('royal-sidebar-scroll', String(sidebar.scrollTop));
+    }
 
     function isDesktop() {
         return window.innerWidth >= 1024;

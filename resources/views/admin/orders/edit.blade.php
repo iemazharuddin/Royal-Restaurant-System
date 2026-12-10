@@ -55,7 +55,7 @@
     @endif
 
     {{-- Order Information --}}
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+    <div class="surface overflow-hidden">
 
         <div class="p-5 sm:p-6 border-b border-gray-200 dark:border-slate-700">
             <div class="flex items-center gap-3">

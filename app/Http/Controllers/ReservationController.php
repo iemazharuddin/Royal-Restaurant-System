@@ -48,12 +48,15 @@ class ReservationController extends Controller
 
         $cancelledCount = Reservation::where('status', 'cancelled')->count();
 
+        $completedCount = Reservation::where('status', 'completed')->count();
+
         return view('admin.reservations.index', compact(
             'reservations',
             'totalCount',
             'pendingCount',
             'confirmedCount',
-            'cancelledCount'
+            'cancelledCount',
+            'completedCount'
         ));
     }
 
@@ -80,8 +83,17 @@ class ReservationController extends Controller
             'reservation_time' => ['required'],
             'guests' => ['required', 'integer', 'min:1', 'max:50'],
             'message' => ['nullable', 'string', 'max:2000'],
-            'status' => ['required', 'in:pending,confirmed,cancelled'],
+            'status' => ['required', 'in:pending,confirmed,cancelled,completed'],
         ]);
+
+        if (
+            $validated['status'] === 'completed'
+            && !in_array($reservation->status, ['confirmed', 'completed'], true)
+        ) {
+            return back()->withErrors([
+                'status' => 'Only confirmed reservations can be marked completed.',
+            ]);
+        }
 
         $reservation->update($validated);
 
@@ -94,8 +106,17 @@ class ReservationController extends Controller
     public function updateStatus(Request $request, Reservation $reservation)
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,confirmed,cancelled'],
+            'status' => ['required', 'in:pending,confirmed,cancelled,completed'],
         ]);
+
+        if (
+            $validated['status'] === 'completed'
+            && !in_array($reservation->status, ['confirmed', 'completed'], true)
+        ) {
+            return back()->withErrors([
+                'status' => 'Only confirmed reservations can be marked completed.',
+            ]);
+        }
 
         $reservation->update($validated);
 

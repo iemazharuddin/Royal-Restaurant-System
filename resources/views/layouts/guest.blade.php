@@ -39,48 +39,48 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 12px 8px;
+            padding: 24px 16px;
         }
 
         .auth-container {
             width: 100%;
-            max-width: 225px;
+            max-width: 340px;
             margin: auto;
         }
 
         .auth-card {
             width: 100%;
-            padding: 9px 11px;
-            border-radius: 10px;
+            padding: 20px;
+            border-radius: 20px;
             background: rgba(15, 15, 15, 0.94);
             border: 1px solid rgba(212, 175, 55, 0.5);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
             backdrop-filter: blur(12px);
         }
 
         .auth-logo {
             text-align: center;
-            margin-bottom: 8px;
+            margin-bottom: 16px;
         }
 
         .auth-logo i {
             color: #d4af37;
-            font-size: 15px;
-            margin-bottom: 2px;
+            font-size: 19px;
+            margin-bottom: 4px;
         }
 
         .auth-logo h1 {
             color: #d4af37;
             font-family: 'Playfair Display', serif;
-            font-size: 15px;
+            font-size: 20px;
             font-weight: 700;
             margin: 0;
         }
 
         .auth-logo p {
             color: #aaa;
-            font-size: 8px;
-            margin-top: 1px;
+            font-size: 11px;
+            margin-top: 3px;
         }
 
         .auth-card h2 {
@@ -90,7 +90,7 @@
 
         .auth-card label {
             color: #ddd;
-            font-size: 9px;
+            font-size: 11px;
         }
 
         .auth-card input:not([type="checkbox"]) {
@@ -98,9 +98,35 @@
             background: #202020;
             color: #fff;
             border: 1px solid #444;
-            border-radius: 5px;
-            padding: 5px 8px;
-            font-size: 10px;
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 13px;
+        }
+
+        .auth-card .auth-password-field input {
+            padding-right: 42px;
+        }
+
+        .auth-password-field {
+            position: relative;
+        }
+
+        .auth-password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            padding: 8px;
+            color: #aaa;
+            background: transparent;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .auth-password-toggle:hover,
+        .auth-password-toggle:focus-visible {
+            color: #d4af37;
         }
 
         .auth-card input:focus {
@@ -114,9 +140,9 @@
             background: #d4af37;
             color: #111;
             border: none;
-            border-radius: 5px;
-            padding: 6px;
-            font-size: 10px;
+            border-radius: 9999px;
+            padding: 10px 16px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             transition: 0.2s;
@@ -136,17 +162,17 @@
         }
 
         .google-button {
-            min-height: 28px;
+            min-height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 8px;
             width: 100%;
-            padding: 4px;
+            padding: 10px 16px;
             border: 1px solid #555;
-            border-radius: 5px;
+            border-radius: 10px;
             color: #fff !important;
-            font-size: 10px;
+            font-size: 13px;
             background: #222;
         }
 
@@ -156,22 +182,14 @@
 
         .auth-footer {
             text-align: center;
-            margin-top: 8px;
+            margin-top: 16px;
             color: #999;
-            font-size: 8px;
+            font-size: 11px;
         }
 
         @media (max-width: 480px) {
-            .auth-container {
-                max-width: 225px;
-            }
-
             .auth-card {
-                padding: 9px 11px;
-            }
-
-            .auth-wrapper {
-                padding: 10px 8px;
+                padding: 16px;
             }
         }
     </style>
@@ -190,5 +208,21 @@
             </div>
         </div>
     </div>
+    <script>
+        document.querySelectorAll('[data-password-toggle]').forEach(button => {
+            const input = document.getElementById(button.getAttribute('aria-controls'));
+            const icon = button.querySelector('i');
+
+            button.addEventListener('click', () => {
+                const isVisible = input.type === 'text';
+
+                input.type = isVisible ? 'password' : 'text';
+                button.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+                button.setAttribute('aria-pressed', String(!isVisible));
+                icon.classList.toggle('fa-eye', isVisible);
+                icon.classList.toggle('fa-eye-slash', !isVisible);
+            });
+        });
+    </script>
 </body>
 </html>

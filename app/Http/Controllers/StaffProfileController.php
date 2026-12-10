@@ -111,7 +111,7 @@ class StaffProfileController extends AdminResourceController
             'name' => [
                 'required',
                 'string',
-                'max:255',
+                'max:100',
             ],
 
             'email' => [
@@ -131,7 +131,7 @@ class StaffProfileController extends AdminResourceController
             'position' => [
                 'required',
                 'string',
-                'max:100',
+                'max:255',
             ],
 
             'role' => [

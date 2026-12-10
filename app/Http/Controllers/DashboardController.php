@@ -4,69 +4,69 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Contact;
-use App\Models\MenuItem;
-use App\Models\Reservation;
 use App\Models\Customer;
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Reservation;
 use App\Models\Review;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Completed orders
-        $completedOrders = Order::where('status', 'completed')->count();
+        $user = request()->user();
 
-        // Total sales (Order table column: total)
-        $totalSales = Order::where('status', 'completed')->sum('total');
-
-        // Payments received
-        $paymentsReceived = Payment::where('status', 'completed')->sum('amount');
-
-        $stats = [
-            'categories' => Category::count(),
-            'menu_items' => MenuItem::count(),
-            'reservations' => Reservation::count(),
-            'contacts' => Contact::count(),
-
-            'pending_reservations' => Reservation::where('status', 'pending')->count(),
-            'confirmed_reservations' => Reservation::where('status', 'confirmed')->count(),
-
-            'customers' => Customer::count(),
-            'orders' => Order::count(),
-
-            'completed_orders' => $completedOrders,
-
-            'pending_orders' => Order::whereIn('status', [
-                'pending',
-                'confirmed',
-                'preparing'
-            ])->count(),
-
-            'total_sales' => $totalSales,
-            'payments_received' => $paymentsReceived,
-            'revenue' => $paymentsReceived,
-
-            'reviews' => Review::count(),
+        $dashboardAccess = [
+            'reservations' => $user->can('reservations.view'),
+            'orders' => $user->can('orders.view'),
+            'customers' => $user->can('customers.view'),
+            'reports' => $user->can('reports.view'),
+            'menuItems' => $user->can('menu-items.view'),
+            'categories' => $user->can('categories.view'),
+            'contacts' => $user->can('contacts.view'),
+            'reviews' => $user->can('reviews.view'),
         ];
 
-        $recentReservations = Reservation::latest()
-            ->take(5)
-            ->get();
+        $stats = [
+            'categories' => $dashboardAccess['categories'] ? Category::count() : 0,
+            'menu_items' => $dashboardAccess['menuItems'] ? MenuItem::count() : 0,
+            'reservations' => $dashboardAccess['reservations'] ? Reservation::count() : 0,
+            'contacts' => $dashboardAccess['contacts'] ? Contact::count() : 0,
+            'customers' => $dashboardAccess['customers'] ? Customer::count() : 0,
+            'orders' => $dashboardAccess['orders'] ? Order::count() : 0,
+            'revenue' => $dashboardAccess['reports']
+                ? Payment::where('status', 'completed')->sum('amount')
+                : 0,
+            'reviews' => $dashboardAccess['reviews'] ? Review::count() : 0,
+        ];
 
-        $popularMenuItems = MenuItem::with('category')
-            ->latest()
-            ->take(6)
-            ->get();
+        $reservationStatuses = $dashboardAccess['reservations']
+            ? Reservation::pluck('status')
+            : collect();
 
-        $recentOrders = Order::with('customer')
-            ->latest()
-            ->take(5)
-            ->get();
+        $recentReservations = $dashboardAccess['reservations']
+            ? Reservation::latest()->take(5)->get()
+            : collect();
+
+        $popularMenuItems = $dashboardAccess['menuItems']
+            ? MenuItem::with('category')->latest()->take(6)->get()
+            : collect();
+
+        $recentOrders = $dashboardAccess['orders']
+            ? Order::with('customer')->latest()->take(5)->get()
+            : collect();
+
+        $ordersForChart = $dashboardAccess['reports']
+            ? Order::where('created_at', '>=', now()->startOfMonth()->subMonthsNoOverflow(5))
+                ->get(['total', 'status', 'created_at'])
+            : collect();
 
         return view('dashboard', compact(
+            'dashboardAccess',
             'stats',
+            'reservationStatuses',
+            'ordersForChart',
             'recentReservations',
             'popularMenuItems',
             'recentOrders'

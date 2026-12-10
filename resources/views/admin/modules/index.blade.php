@@ -14,12 +14,10 @@
     $routeBase = 'admin.' . $resource;
     $has = fn (string $action) => \Illuminate\Support\Facades\Route::has($routeBase . '.' . $action);
 
-    // Shared, low-profile card shadow.
-    $depth3d = 'shadow-[0_12px_30px_rgba(0,0,0,.24)] hover:-translate-y-1';
     $statCards = [
-        ['Total Records', $records->total(),                                      'fa-layer-group', 'border-emerald-500/30', 'from-emerald-400/15 to-emerald-400/5', 'text-emerald-300', ''],
-        ['On This Page',  $records->count(),                                      'fa-list',        'border-cyan-500/30',    'from-cyan-400/15 to-cyan-400/5',       'text-cyan-300',    ''],
-        ['Page',          $records->currentPage() . ' / ' . $records->lastPage(), 'fa-book-open',   'border-violet-500/30',  'from-violet-400/15 to-violet-400/5',   'text-violet-300',  'hidden xl:block'],
+        ['Total Records', $records->total(),                                      'fa-layer-group', ''],
+        ['On This Page',  $records->count(),                                      'fa-list',        ''],
+        ['Page',          $records->currentPage() . ' / ' . $records->lastPage(), 'fa-book-open',   'admin-stat-card--xl'],
     ];
     $btnApprove = 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-emerald-500/30 focus-visible:ring-emerald-400';
     $btnReject  = 'bg-gradient-to-br from-slate-400 to-slate-600 shadow-slate-500/30 focus-visible:ring-slate-400';
@@ -56,21 +54,13 @@
 
 <!-- STAT CARDS -->
 <div class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-5 xl:grid-cols-3">
-    @foreach($statCards as [$label, $value, $icon, $borderAccent, $glow, $iconColor, $visibility])
-        <div class="relative min-w-0 overflow-hidden rounded-2xl border bg-gradient-to-br from-[#151d19] via-[#111713] to-[#090d0b] {{ $borderAccent }} {{ $visibility }} p-3 text-white transition duration-300 {{ $depth3d }} sm:p-4">
-            <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/10 to-transparent"></span>
-            <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-gradient-to-br {{ $glow }} blur-sm"></span>
-
-            <div class="relative flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <p class="text-[10px] font-medium uppercase tracking-wide {{ $iconColor }} sm:text-[11px]">{{ $label }}</p>
-                    <h3 class="mt-1 text-lg font-extrabold sm:text-2xl">{{ $value }}</h3>
-                </div>
-
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.35)] ring-1 ring-inset ring-white/10 {{ $iconColor }} sm:h-10 sm:w-10">
-                    <i class="fas {{ $icon }}"></i>
-                </span>
+    @foreach($statCards as [$label, $value, $icon, $visibility])
+        <div class="admin-stat-card flex items-center justify-between gap-2 {{ $visibility }}">
+            <div class="min-w-0">
+                <p class="admin-stat-label text-[10px] font-medium uppercase tracking-wide sm:text-[11px]">{{ $label }}</p>
+                <h3 class="mt-1 text-lg font-extrabold sm:text-xl">{{ $value }}</h3>
             </div>
+            <span class="admin-stat-icon flex text-sm"><i class="fas {{ $icon }}"></i></span>
         </div>
     @endforeach
 </div>

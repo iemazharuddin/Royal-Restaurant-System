@@ -58,35 +58,35 @@
 <!-- STAT CARDS -->
 <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
+    <div class="admin-stat-card">
         <div class="min-w-0">
             <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Total</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $totalItems }}</h3>
         </div>
 
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-violet-400 to-[#6545c4] shadow-md shadow-[#6545c4]/30">
+        <div class="admin-stat-icon hidden sm:flex text-sm">
             <i class="fas fa-utensils"></i>
         </div>
     </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
+    <div class="admin-stat-card">
         <div class="min-w-0">
             <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Available</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $availableItems }}</h3>
         </div>
 
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-emerald-300 to-[#17966e] shadow-md shadow-[#17966e]/30">
+        <div class="admin-stat-icon hidden sm:flex text-sm">
             <i class="fas fa-check-circle"></i>
         </div>
     </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
+    <div class="admin-stat-card">
         <div class="min-w-0">
             <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Featured</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $featuredItems }}</h3>
         </div>
 
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-amber-200 to-[#c78c28] shadow-md shadow-[#c78c28]/30">
+        <div class="admin-stat-icon hidden sm:flex text-sm">
             <i class="fas fa-star"></i>
         </div>
     </div>

@@ -32,13 +32,13 @@
     $addRoleUrl = \Route::has('admin.roles.store') ? route('admin.roles.store') : null;
 
     // Reusable Tailwind class sets
-    $goldBtn = 'bg-gradient-to-br from-[#efd39a] to-[#c49a55] text-[#17251e] font-extrabold text-[11px] rounded-[10px] shadow-[0_4px_12px_rgba(161,123,65,.2)] transition hover:-translate-y-px hover:shadow-[0_6px_15px_rgba(161,123,65,.28)] disabled:opacity-55 disabled:cursor-not-allowed disabled:transform-none';
+    $goldBtn = 'admin-add-btn';
     $field = 'w-full min-h-[40px] px-3 text-xs rounded-[11px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] outline-none transition focus:border-[var(--gold)] focus:ring-[3px] focus:ring-[rgba(214,173,105,.16)]';
 
     $stats = [
-        ['Total Roles', $roles->count(), 'from-[#efd39a] to-[#a17b41]', 'fa-user-shield', ''],
-        ['Permissions', $permissions->count(), 'from-[#60a5fa] to-[#2563eb]', 'fa-key', ''],
-        ['Modules', count($permissionRows), 'from-[#5fe0b0] to-[#17966e]', 'fa-layer-group', 'col-span-2 sm:col-span-1'],
+        ['Total Roles', $roles->count(), 'fa-user-shield', ''],
+        ['Permissions', $permissions->count(), 'fa-key', ''],
+        ['Modules', count($permissionRows), 'fa-layer-group', 'col-span-2 sm:col-span-1'],
     ];
 @endphp
 
@@ -50,19 +50,29 @@
         <p class="text-[11px] muted mt-1">Manage roles and control access to system features.</p>
     </div>
 
-    <button type="button" id="openAddRole" class="min-h-[38px] px-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap {{ $goldBtn }}">
-        <i class="fas fa-plus"></i> Add Role </button>
+    <div class="flex flex-wrap items-center gap-2">
+        @can('users.create')
+            <a href="{{ route('admin.users.create') }}"
+               class="min-h-[38px] px-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap {{ $goldBtn }}">
+                <i class="fas fa-user-plus"></i> Add User
+            </a>
+        @endcan
+
+        <button type="button" id="openAddRole" class="min-h-[38px] px-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap {{ $goldBtn }}">
+            <i class="fas fa-plus"></i> Add Role
+        </button>
+    </div>
 </div>
 
 {{-- Stats --}}
 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-4">
-    @foreach($stats as [$label, $value, $gradient, $icon, $span])
-        <div class="{{ $span }} flex items-center justify-between gap-2.5 min-w-0 px-4 py-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] shadow-[0_3px_12px_rgba(17,28,24,.04)]">
+    @foreach($stats as [$label, $value, $icon, $span])
+        <div class="{{ $span }} admin-stat-card flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <p class="text-[10px] muted font-bold uppercase">{{ $label }}</p>
+                <p class="admin-stat-label text-[10px] font-bold uppercase">{{ $label }}</p>
                 <h3 class="text-xl font-extrabold mt-1">{{ $value }}</h3>
             </div>
-            <div class="w-9 h-9 shrink-0 grid place-items-center rounded-[11px] text-white text-[13px] bg-gradient-to-br {{ $gradient }}">
+            <div class="admin-stat-icon flex text-[13px]">
                 <i class="fas {{ $icon }}"></i>
             </div>
         </div>
@@ -71,44 +81,44 @@
 
 {{-- Roles table --}}
 <div class="mb-4 w-full">
-    <div class="surface overflow-hidden rounded-2xl">
-        <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-3.5 py-3 sm:px-4">
+    <div class="surface overflow-hidden rounded-xl">
+        <div class="flex h-12 items-center justify-between gap-3 border-b border-[var(--border)] px-3 sm:px-4">
             <div>
-                <h3 class="font-bold text-sm">All Roles</h3>
-                <p class="text-[10px] muted mt-0.5">View and manage configured roles.</p>
+                <h3 class="text-sm font-bold">All Roles</h3>
+                <p class="muted mt-0.5 text-[10px]">View and manage configured roles.</p>
             </div>
-            <span class="rounded-full bg-[rgba(214,173,105,.12)] px-2.5 py-1 text-[10px] font-bold text-[#9b7339]">
+            <span class="rounded-full bg-[rgba(214,173,105,.12)] px-2 py-1 text-[9px] font-bold text-[#9b7339]">
                 {{ $roles->count() }} total
             </span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="admin-table w-full min-w-[360px] table-fixed text-left">
+            <table class="admin-table w-full min-w-[340px] table-fixed text-left">
                 <colgroup>
-                    <col class="w-10">
+                    <col class="w-9">
                     <col>
-                    <col class="w-24">
-                    <col class="w-24">
+                    <col class="w-20 sm:w-24">
+                    <col class="w-28 sm:w-32">
                 </colgroup>
                 <thead>
-                    <tr class="bg-[var(--bg)] text-[9px] font-extrabold uppercase tracking-[.08em] text-[var(--muted)]">
-                        <th class="px-3 py-2.5">#</th>
-                        <th class="px-3 py-2.5">Role</th>
-                        <th class="px-2 py-2.5 text-center">Permissions</th>
-                        <th class="px-3 py-2.5 text-right">Actions</th>
+                    <tr class="border-b border-[var(--border)] bg-[var(--bg)] text-[9px] font-extrabold uppercase tracking-[.08em] text-[var(--muted)]">
+                        <th class="px-3 py-1.5">#</th>
+                        <th class="px-3 py-1.5">Role</th>
+                        <th class="px-1 py-1.5 text-center">Permissions</th>
+                        <th class="px-2 py-1.5 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($roles as $role)
-                        <tr class="text-xs transition-colors hover:bg-[rgba(214,173,105,.055)]">
-                            <td class="border-t border-[var(--border)] px-3 py-2.5 text-[10px] muted">{{ $loop->iteration }}</td>
-                            <td class="border-t border-[var(--border)] px-3 py-2.5 font-bold">{{ $role->name }}</td>
-                            <td class="border-t border-[var(--border)] px-2 py-2.5 text-center">
-                                <span class="inline-flex min-w-7 items-center justify-center rounded-full bg-blue-500/10 px-2 py-1 text-[10px] font-bold text-blue-600">
+                        <tr class="text-xs transition-colors even:bg-[rgba(148,163,184,.025)] hover:bg-[rgba(214,173,105,.055)]">
+                                            <td class="h-12 border-b border-[var(--border)] px-3 py-0 text-[10px] muted align-middle last:border-b-0">{{ $loop->iteration }}</td>
+                                            <td class="h-12 border-b border-[var(--border)] px-3 py-0 font-bold align-middle last:border-b-0">{{ $role->name }}</td>
+                                            <td class="h-12 border-b border-[var(--border)] px-1 py-0 text-center align-middle last:border-b-0">
+                                                <span class="mx-auto inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-blue-500/10 px-1.5 text-[10px] font-bold text-blue-600">
                                     {{ $role->permissions->count() }}
                                 </span>
                             </td>
-                            <td class="border-t border-[var(--border)] px-3 py-2 text-right">
+                            <td class="h-12 border-b border-[var(--border)] px-2 py-0 text-right align-middle last:border-b-0">
                                 @if($role->name === 'Super Admin')
                                     <span class="text-[9px] font-bold muted">Protected</span>
                                 @else
@@ -116,7 +126,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="button"
-                                                class="inline-flex min-h-7 items-center gap-1 rounded-lg bg-gradient-to-br from-rose-400 to-red-600 px-2.5 text-[9px] font-extrabold text-white shadow-sm transition hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                                                class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-gradient-to-br from-rose-400 to-red-600 px-3 text-[10px] font-extrabold text-white shadow-[0_4px_10px_rgba(244,63,94,.18)] transition hover:-translate-y-0.5 hover:shadow-[0_6px_14px_rgba(244,63,94,.24)] focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                                                 data-delete-role="{{ $role->name }}"
                                                 aria-label="Delete {{ $role->name }}">
                                             <i class="fas fa-trash"></i> Delete
@@ -179,15 +189,21 @@
                     @endforeach
                 </select>
 
-                <button type="button" id="roleDdBtn" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[39px] px-3 flex items-center justify-between gap-2.5 text-left text-xs font-semibold cursor-pointer outline-none transition rounded-[11px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--gold)] hover:ring-[3px] hover:ring-[rgba(214,173,105,.16)] focus-visible:border-[var(--gold)] focus-visible:ring-[3px] focus-visible:ring-[rgba(214,173,105,.16)] group-data-[open=true]:border-[var(--gold)] group-data-[open=true]:ring-[3px] group-data-[open=true]:ring-[rgba(214,173,105,.16)]">
+                <button type="button" id="roleDdBtn" aria-haspopup="listbox" aria-expanded="false"
+                        class="flex min-h-[42px] w-full items-center justify-between gap-2.5 rounded-xl border px-3 text-xs font-semibold text-[var(--text)] outline-none transition"
+                        style="border-color:#d6ad69;background:color-mix(in srgb,var(--surface) 96%,#d6ad69 4%);box-shadow:0 3px 12px rgba(214,173,105,.10);"
+                        onmouseover="this.style.boxShadow='0 0 0 3px rgba(214,173,105,.14),0 5px 14px rgba(214,173,105,.12)'"
+                        onmouseout="this.style.boxShadow='0 3px 12px rgba(214,173,105,.10)'">
                     <span id="roleDdLabel" class="truncate"></span>
-                    <i class="fas fa-chevron-down text-[10px] muted transition-transform group-data-[open=true]:rotate-180"></i>
+                    <i class="fas fa-chevron-down text-[9px] transition-transform group-data-[open=true]:rotate-180" style="color:#a17b41;"></i>
                 </button>
 
                 <ul id="roleDdMenu" role="listbox"
-                    class="absolute left-0 right-0 top-[calc(100%+6px)] z-[60] m-0 p-1.5 list-none max-h-[260px] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_14px_35px_rgba(0,0,0,.16)] transition duration-200 opacity-0 invisible -translate-y-1.5 group-data-[open=true]:opacity-100 group-data-[open=true]:visible group-data-[open=true]:translate-y-0">
+                    class="absolute left-0 right-0 top-[calc(100%+6px)] z-[60] m-0 max-h-[260px] list-none overflow-y-auto rounded-xl border p-1.5 bg-[var(--surface)] shadow-[0_14px_35px_rgba(0,0,0,.16)] transition duration-200 opacity-0 invisible -translate-y-1.5 group-data-[open=true]:opacity-100 group-data-[open=true]:visible group-data-[open=true]:translate-y-0"
+                    style="border-color:#d6ad69;">
                     @foreach($roles as $role)
-                        <li role="option" data-value="{{ $role->id }}" class="role-dd-item flex items-center justify-between gap-2 px-2.5 py-[9px] rounded-lg text-xs text-[var(--text)] cursor-pointer transition-colors hover:bg-[rgba(214,173,105,.14)] data-[active=true]:bg-[rgba(214,173,105,.14)] data-[selected=true]:font-extrabold data-[selected=true]:[&>i]:opacity-100">
+                        <li role="option" data-value="{{ $role->id }}"
+                            class="role-dd-item flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs text-[var(--text)] transition-colors hover:bg-[rgba(214,173,105,.14)] data-[active=true]:bg-[rgba(214,173,105,.14)] data-[selected=true]:bg-[rgba(214,173,105,.12)] data-[selected=true]:font-extrabold data-[selected=true]:text-[#9b7339] data-[selected=true]:[&>i]:opacity-100">
                             <span>{{ $role->name }}</span>
                             <i class="fas fa-check text-[10px] text-[#a17b41] opacity-0"></i>
                         </li>
@@ -259,27 +275,11 @@
     <div role="dialog" aria-modal="true" aria-labelledby="addRoleTitle"
          class="w-[min(440px,100%)] p-[18px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-[0_24px_60px_rgba(0,0,0,.25)] transition duration-200 translate-y-2.5 group-data-[show=true]:translate-y-0">
         <h3 id="addRoleTitle" class="font-bold text-sm">Add Role</h3>
-        <p class="text-[10px] muted mt-0.5 mb-3">Create a role and a login account for it.</p>
+        <p class="text-[10px] muted mt-0.5 mb-3">Create a role, then assign its permissions and add users separately.</p>
 
         <label for="newRoleName" class="text-[10px] muted font-bold uppercase block mb-1.5">Role name</label>
         <input type="text" id="newRoleName" maxlength="50" placeholder="e.g. Cashier" autocomplete="off" class="{{ $field }}">
 
-        <label for="newUserName" class="mt-3 text-[10px] muted font-bold uppercase block mb-1.5">Name</label>
-        <input type="text" id="newUserName" maxlength="255" placeholder="Full name" autocomplete="name" class="{{ $field }}">
-
-        <label for="newUserEmail" class="mt-3 text-[10px] muted font-bold uppercase block mb-1.5">Email</label>
-        <input type="email" id="newUserEmail" maxlength="255" placeholder="user@example.com" autocomplete="email" class="{{ $field }}">
-
-        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-                <label for="newUserPassword" class="text-[10px] muted font-bold uppercase block mb-1.5">Password</label>
-                <input type="password" id="newUserPassword" placeholder="Password" autocomplete="new-password" class="{{ $field }}">
-            </div>
-            <div>
-                <label for="newUserPasswordConfirmation" class="text-[10px] muted font-bold uppercase block mb-1.5">Confirm password</label>
-                <input type="password" id="newUserPasswordConfirmation" placeholder="Confirm" autocomplete="new-password" class="{{ $field }}">
-            </div>
-        </div>
         <p id="newRoleError" class="mt-1.5 min-h-[14px] text-[10px] text-[#dc3545]"></p>
 
         <div class="flex items-center justify-end gap-2 mt-3">
@@ -535,10 +535,6 @@
     /* ===== Add role ===== */
     const addModal = $('addRoleModal');
     const newRoleName = $('newRoleName');
-    const newUserName = $('newUserName');
-    const newUserEmail = $('newUserEmail');
-    const newUserPassword = $('newUserPassword');
-    const newUserPasswordConfirmation = $('newUserPasswordConfirmation');
     const newRoleError = $('newRoleError');
     const saveAddRole = $('saveAddRole');
 
@@ -549,10 +545,6 @@
 
         if (show) {
             newRoleName.value = '';
-            newUserName.value = '';
-            newUserEmail.value = '';
-            newUserPassword.value = '';
-            newUserPasswordConfirmation.value = '';
             newRoleError.textContent = '';
             setTimeout(() => newRoleName.focus(), 60);
         }
@@ -577,19 +569,8 @@
         if (isAdding) return;
 
         const name = newRoleName.value.trim();
-        const userName = newUserName.value.trim();
-        const email = newUserEmail.value.trim().toLowerCase();
-        const password = newUserPassword.value;
-        const passwordConfirmation = newUserPasswordConfirmation.value;
-        const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         const error = !name ? 'Role name is required.'
             : roles.some(r => r.name.toLowerCase() === name.toLowerCase()) ? 'This role already exists.'
-            : !userName ? 'Name is required.'
-            : !email ? 'Email is required.'
-            : !emailIsValid ? 'Enter a valid email address.'
-            : !password ? 'Password is required.'
-            : password.length < 8 ? 'Password must be at least 8 characters.'
-            : password !== passwordConfirmation ? 'Passwords do not match.'
             : !addRoleUrl ? 'Route admin.roles.store is not defined.'
             : !csrf ? 'CSRF token missing. Check your admin layout.'
             : '';
@@ -606,15 +587,11 @@
         try {
             const data = await request(addRoleUrl, 'POST', {
                 name,
-                user_name: userName,
-                email,
-                password,
-                password_confirmation: passwordConfirmation,
             });
 
             isAdding = false;
             setModal(false);
-            notify(data.message || 'Role "' + name + '" and login account added successfully.');
+            notify(data.message || 'Role "' + name + '" added successfully.');
 
             // Reload so the new role appears in the dropdown and cards
             setTimeout(() => window.location.reload(), 900);

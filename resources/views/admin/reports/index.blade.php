@@ -56,20 +56,18 @@
     }
     $maxBreak = max(1, collect($breakdown)->max('value') ?? 1);
 
-    // ---------- Graphite cards with consistent accent colors ----------
-    $depth3d = 'shadow-[0_12px_30px_rgba(0,0,0,.24)] hover:-translate-y-1';
-
+    $statIcon = 'admin-stat-icon flex text-base';
     $mainCards = [
-        ['Total Orders',       number_format((int) $totalOrders),                 'fa-shopping-bag', 'border-emerald-500/30', 'text-emerald-300', 'bg-emerald-400/10'],
-        ['Completed Orders',   number_format((int) $completedOrders),             'fa-check-circle', 'border-cyan-500/30',    'text-cyan-300',    'bg-cyan-400/10'],
-        ['Total Sales',        'Rs. ' . number_format((float) $totalSales, 2),    'fa-chart-line',   'border-violet-500/30',  'text-violet-300',  'bg-violet-400/10'],
-        ['Payments Received',  'Rs. ' . number_format((float) $totalRevenue, 2),  'fa-wallet',       'border-amber-500/30',   'text-amber-300',   'bg-amber-400/10'],
+        ['Total Orders',       number_format((int) $totalOrders),                'fa-shopping-bag'],
+        ['Completed Orders',   number_format((int) $completedOrders),            'fa-check-circle'],
+        ['Total Sales',        'Rs. ' . number_format((float) $totalSales, 2),   'fa-chart-line'],
+        ['Payments Received',  'Rs. ' . number_format((float) $totalRevenue, 2), 'fa-wallet'],
     ];
     $subCards = [
-        ['Pending Orders',   $pendingOrders,   'fa-clock',         'bg-amber-400/10 text-amber-300',   'border-l-amber-400'],
-        ['Cancelled Orders', $cancelledOrders, 'fa-times-circle',  'bg-rose-400/10 text-rose-300',     'border-l-rose-400'],
-        ['Total Customers',  $totalCustomers,  'fa-users',         'bg-cyan-400/10 text-cyan-300',     'border-l-cyan-400'],
-        ['New Customers',    $newCustomers,    'fa-user-plus',     'bg-violet-400/10 text-violet-300', 'border-l-violet-400'],
+        ['Pending Orders',   $pendingOrders,   'fa-clock'],
+        ['Cancelled Orders', $cancelledOrders, 'fa-times-circle'],
+        ['Total Customers',  $totalCustomers,  'fa-users'],
+        ['New Customers',    $newCustomers,    'fa-user-plus'],
     ];
 @endphp
 
@@ -87,6 +85,32 @@
             class="admin-add-btn rounded-lg px-3 py-2 text-xs font-semibold">
             <i class="fas fa-print mr-1"></i> Print Report
         </button>
+    </div>
+
+    {{-- MAIN CARDS --}}
+    <div class="reports-main-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach($mainCards as [$label, $value, $icon])
+            <div class="admin-stat-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="muted text-sm">{{ $label }}</p>
+                    <h3 class="mt-2 break-words text-lg font-extrabold sm:text-xl">{{ $value }}</h3>
+                </div>
+                <span class="{{ $statIcon }}"><i class="fas {{ $icon }}"></i></span>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- SECONDARY CARDS --}}
+    <div class="reports-sub-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach($subCards as [$label, $value, $icon])
+            <div class="admin-stat-card flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="muted text-sm">{{ $label }}</p>
+                    <h3 class="mt-2 text-lg font-extrabold sm:text-xl">{{ number_format((int) $value) }}</h3>
+                </div>
+                <span class="{{ $statIcon }}"><i class="fas {{ $icon }}"></i></span>
+            </div>
+        @endforeach
     </div>
 
     {{-- FILTER --}}
@@ -129,53 +153,12 @@
             </button>
 
             <a href="{{ route('admin.reports.index') }}"
-                class="surface flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold">
+                class="white-gold-btn">
                 <i class="fas fa-redo"></i> Reset
             </a>
 
         </div>
     </form>
-
-    {{-- MAIN CARDS --}}
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach($mainCards as [$label, $value, $icon, $borderAccent, $iconColor, $iconBg])
-            <div class="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-[#151d19] via-[#101613] to-[#080b09] {{ $borderAccent }} p-4 text-white transition duration-300 {{ $depth3d }}">
-                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/10 to-transparent"></span>
-                <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full {{ $iconBg }} opacity-60 blur-xl"></span>
-
-                <div class="relative flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="text-xs font-medium {{ $iconColor }}">{{ $label }}</p>
-                        <h3 class="mt-2 break-words text-lg font-extrabold">{{ $value }}</h3>
-                    </div>
-
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $iconBg }} text-sm shadow-[0_6px_10px_rgba(0,0,0,.35)] ring-1 ring-inset ring-white/10 {{ $iconColor }}">
-                        <i class="fas {{ $icon }}"></i>
-                    </span>
-                </div>
-            </div>
-        @endforeach
-    </div>
-
-    {{-- SECONDARY CARDS --}}
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach($subCards as [$label, $value, $icon, $chip, $accent])
-            <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 border-l-4 {{ $accent }} bg-gradient-to-br from-[#151d19] to-[#090d0b] p-4 text-white transition duration-300 {{ $depth3d }}">
-                <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></span>
-
-                <div class="relative flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-xs text-slate-400">{{ $label }}</p>
-                        <h3 class="mt-2 text-lg font-extrabold">{{ number_format((int) $value) }}</h3>
-                    </div>
-
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm shadow-[0_6px_10px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.2)] {{ $chip }}">
-                        <i class="fas {{ $icon }}"></i>
-                    </span>
-                </div>
-            </div>
-        @endforeach
-    </div>
 
     {{-- GRAPHS --}}
     <div class="grid gap-4 xl:grid-cols-3">
@@ -355,7 +338,7 @@
     </div>
 
     {{-- FOOTER --}}
-    <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#151d19] via-[#0e1411] to-[#080b09] p-4 text-white shadow-[0_18px_36px_rgba(0,0,0,.35)]">
+    <div class="surface p-4">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-sm font-bold">Report Summary</h3>
@@ -373,7 +356,44 @@
 {{-- STYLING --}}
 <style>
 .reports-page { min-width: 0; max-width: 100%; }
-.reports-page .surface { border-radius: 12px; }
+.reports-page .surface {
+    border-radius: 12px;
+    background: #101827 !important;
+    border-color: #26344a !important;
+    color: #f5f7fb;
+}
+.reports-page .admin-stat-card {
+    background: linear-gradient(145deg, #172033 0%, #111827 58%, #0b1120 100%) !important;
+    border: 1px solid #26344a !important;
+    color: #f5f7fb !important;
+    box-shadow: 0 10px 24px rgba(8, 14, 24, .12);
+}
+.reports-page .admin-stat-card .muted {
+    color: #9aa7ba !important;
+}
+.reports-page #reportFilter {
+    background: #101827 !important;
+    border: 1px solid #26344a !important;
+    color: #f5f7fb;
+    box-shadow: 0 12px 28px rgba(8, 14, 24, .18);
+}
+.reports-page #reportFilter .gold,
+.reports-page #reportFilter label,
+.reports-page #reportFilter h2 {
+    color: #d6ad69;
+}
+.reports-page #reportFilter .white-gold-btn {
+    border-color: #26344a !important;
+    background: #0c1421 !important;
+    color: #f5f7fb !important;
+}
+.reports-page .reports-main-grid > div { min-height: 128px; }
+.reports-page .reports-sub-grid > div { min-height: 84px; }
+
+@media (max-width: 639px) {
+    .reports-page .reports-main-grid > div { min-height: 112px; }
+    .reports-page .reports-sub-grid > div { min-height: 92px; }
+}
 
 .reports-page .admin-add-btn {
     font-size: 12px !important;
@@ -382,21 +402,25 @@
 }
 
 /* Quick range chips */
-.reports-page .range-chip {
+#adminMain .reports-page .range-chip {
     font-size: 11px;
     font-weight: 600;
     padding: 5px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(212,154,54,.35);
-    background: transparent;
+    border: 1px solid #26344a !important;
+    background: #0c1421 !important;
+    color: #e8edf5 !important;
     cursor: pointer;
     transition: all .15s ease;
 }
-.reports-page .range-chip:hover { background: rgba(212,154,54,.12); }
-.reports-page .range-chip.is-active {
-    background: linear-gradient(145deg,#ffe2a0,#d49a36);
-    color: #172338;
-    border-color: transparent;
+#adminMain .reports-page .range-chip:hover {
+    background: #162238 !important;
+    border-color: rgba(214,173,105,.45) !important;
+}
+#adminMain .reports-page .range-chip.is-active {
+    background: #d6ad69 !important;
+    color: #172338 !important;
+    border-color: transparent !important;
 }
 
 /* Filter layout */
@@ -422,11 +446,11 @@
     padding: 8px 10px;
     font-size: 12px;
     box-sizing: border-box;
-    background-color: var(--surface) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--border) !important;
+    background-color: #0c1421 !important;
+    color: #f5f7fb !important;
+    border: 1px solid #26344a !important;
     border-radius: 8px;
-    color-scheme: light;
+    color-scheme: dark;
     -webkit-appearance: none;
     appearance: none;
 }

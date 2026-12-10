@@ -191,6 +191,7 @@ class RolePermissionSeeder extends Seeder
             'users.show',
             'users.create',
             'users.edit',
+            'users.delete',
             'roles.view',
             'roles.show',
             'roles.create',

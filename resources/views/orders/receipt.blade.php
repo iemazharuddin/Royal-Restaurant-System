@@ -17,20 +17,20 @@
 
         * { box-sizing: border-box; }
 
-        body { margin: 0; padding: 28px 14px; }
+        body { margin: 0; padding: 20px 12px; }
 
         .receipt-card {
-            width: min(100%, 620px);
+            width: min(100%, 560px);
             margin: 0 auto;
             overflow: hidden;
             border: 1px solid #e4e6df;
-            border-radius: 18px;
+            border-radius: 14px;
             background: #fff;
             box-shadow: 0 16px 42px rgba(20, 32, 24, .1);
         }
 
         .receipt-header {
-            padding: 28px 24px 22px;
+            padding: 18px 18px 16px;
             text-align: center;
             color: #fff;
             background: linear-gradient(135deg, #14221a, #263d2d);
@@ -38,9 +38,9 @@
 
         .receipt-logo {
             display: block;
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 12px;
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 8px;
             border-radius: 14px;
             object-fit: contain;
             background: #fff;
@@ -48,21 +48,21 @@
 
         .receipt-mark {
             display: grid;
-            width: 54px;
-            height: 54px;
-            margin: 0 auto 12px;
+            width: 46px;
+            height: 46px;
+            margin: 0 auto 8px;
             place-items: center;
             border: 1px solid #d6ad69;
-            border-radius: 14px;
+            border-radius: 11px;
             color: #efd39a;
-            font-size: 25px;
+            font-size: 21px;
             font-weight: 800;
         }
 
-        h1 { margin: 0; font-size: 22px; }
-        .receipt-header p { margin: 7px 0 0; color: #dce5dc; font-size: 12px; }
+        h1 { margin: 0; font-size: 20px; }
+        .receipt-header p { margin: 4px 0 0; color: #dce5dc; font-size: 11px; }
 
-        .receipt-content { padding: 22px 24px 24px; }
+        .receipt-content { padding: 16px 18px 18px; }
 
         .receipt-status {
             display: inline-flex;
@@ -89,20 +89,20 @@
         .receipt-details {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin: 18px 0;
+            gap: 8px;
+            margin: 12px 0;
         }
 
         .receipt-detail {
             min-width: 0;
             border: 1px solid #edf0ea;
-            border-radius: 11px;
-            padding: 11px 12px;
+            border-radius: 9px;
+            padding: 9px 10px;
         }
 
         .receipt-detail span {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
             color: #778078;
             font-size: 10px;
             text-transform: uppercase;
@@ -112,19 +112,19 @@
         .receipt-detail strong {
             display: block;
             overflow-wrap: anywhere;
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .items-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         .items-table th {
-            padding: 10px 8px;
+            padding: 8px 6px;
             border-bottom: 1px solid #e7eae4;
             color: #778078;
             font-size: 10px;
             text-align: left;
             text-transform: uppercase;
         }
-        .items-table td { padding: 11px 8px; border-bottom: 1px solid #edf0ea; }
+        .items-table td { padding: 9px 6px; border-bottom: 1px solid #edf0ea; }
         .items-table th:last-child, .items-table td:last-child { text-align: right; }
         .items-table th:nth-child(2), .items-table td:nth-child(2) { text-align: center; }
 
@@ -132,12 +132,12 @@
             display: flex;
             justify-content: space-between;
             gap: 12px;
-            margin-top: 16px;
-            border-radius: 11px;
-            padding: 15px;
+            margin-top: 12px;
+            border-radius: 9px;
+            padding: 12px;
             color: #fff;
             background: #19271e;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
         }
 
@@ -188,11 +188,12 @@
         .pending-state p { margin: 0; color: #68736a; font-size: 13px; line-height: 1.6; }
 
         @media (max-width: 480px) {
-            body { padding: 14px 10px; }
-            .receipt-header { padding: 22px 16px 18px; }
-            .receipt-content { padding: 17px 14px 18px; }
-            .receipt-details { gap: 8px; }
-            .receipt-detail { padding: 9px; }
+            body { padding: 10px 8px; }
+            .receipt-header { padding: 16px 12px 14px; }
+            .receipt-content { padding: 14px 12px 16px; }
+            .receipt-details { gap: 6px; }
+            .receipt-detail { padding: 8px; }
+            h1 { font-size: 18px; }
         }
 
         @media print {

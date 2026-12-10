@@ -60,7 +60,7 @@
         @csrf
 
         {{-- Customer and Order Information --}}
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+        <div class="surface overflow-hidden">
 
             <div class="p-5 sm:p-6 border-b border-gray-200 dark:border-slate-700">
                 <div class="flex items-center gap-3">
@@ -181,7 +181,7 @@
         </div>
 
         {{-- Order Items --}}
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+        <div class="surface overflow-hidden">
 
             <div class="p-5 sm:p-6 border-b border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
@@ -295,7 +295,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {{-- Notes --}}
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-5 sm:p-6">
+            <div class="surface p-5 sm:p-6">
 
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
@@ -326,7 +326,7 @@
             </div>
 
             {{-- Price Summary --}}
-            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-5 sm:p-6">
+            <div class="surface p-5 sm:p-6">
 
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center">
@@ -411,7 +411,7 @@
         </div>
 
         {{-- Form Actions --}}
-        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 p-5 bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700">
+        <div class="surface flex flex-col-reverse gap-3 p-5 sm:flex-row sm:justify-end">
 
             <a href="{{ route('admin.orders.index') }}"
                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-gray-300 dark:border-slate-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 font-semibold transition">

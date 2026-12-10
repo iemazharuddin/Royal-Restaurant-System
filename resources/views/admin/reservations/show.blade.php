@@ -8,6 +8,7 @@
         'pending'   => 'bg-amber-500/10 text-amber-600',
         'confirmed' => 'bg-green-500/10 text-green-600',
         'cancelled' => 'bg-red-500/10 text-red-500',
+        'completed' => 'bg-emerald-500/10 text-emerald-600',
     ];
 
     $dateText = $reservation->reservation_date

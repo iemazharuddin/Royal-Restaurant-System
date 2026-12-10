@@ -18,6 +18,9 @@
     $btnView   = 'bg-gradient-to-br from-sky-400 to-blue-600 shadow-blue-500/30 hover:shadow-blue-500/40 focus-visible:ring-sky-400';
     $btnEdit   = 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/30 hover:shadow-orange-500/40 focus-visible:ring-amber-400';
     $btnDelete = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 hover:shadow-red-500/40 focus-visible:ring-red-400';
+    $statCard = 'admin-stat-card';
+    $statCardLabel = 'admin-stat-label text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight';
+    $statCardIcon = 'admin-stat-icon hidden sm:flex text-sm';
 
     $statusOpts = [
         ['', 'All Status', '#94a3b8'],
@@ -51,30 +54,30 @@
 
 <!-- STAT CARDS -->
 <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Total</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Total</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $totalCategories }}</h3>
         </div>
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-[#efd39a] to-[#a17b41] shadow-md shadow-[#a17b41]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-layer-group"></i>
         </div>
     </div>
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Active</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Active</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $activeCategories }}</h3>
         </div>
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-emerald-300 to-[#17966e] shadow-md shadow-[#17966e]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-check-circle"></i>
         </div>
     </div>
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Inactive</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Inactive</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $inactiveCategories }}</h3>
         </div>
-        <div class="hidden sm:flex w-10 h-10 shrink-0 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-rose-300 to-[#d83d57] shadow-md shadow-[#d83d57]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-ban"></i>
         </div>
     </div>

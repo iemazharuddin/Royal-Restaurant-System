@@ -13,8 +13,11 @@
     $btnView    = 'bg-gradient-to-br from-sky-400 to-blue-600 shadow-blue-500/30 hover:shadow-blue-500/40 focus-visible:ring-sky-400';
     $btnEdit    = 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/30 hover:shadow-orange-500/40 focus-visible:ring-amber-400';
     $btnConfirm = 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-emerald-500/30 hover:shadow-emerald-500/40 focus-visible:ring-emerald-400';
-    $btnCancel  = 'bg-gradient-to-br from-slate-400 to-slate-600 shadow-slate-500/30 hover:shadow-slate-500/40 focus-visible:ring-slate-400';
+    $btnCancel  = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 hover:shadow-red-500/40 focus-visible:ring-red-400';
     $btnDelete  = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 hover:shadow-red-500/40 focus-visible:ring-red-400';
+    $statCard = 'admin-stat-card';
+    $statCardLabel = 'admin-stat-label text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight';
+    $statCardIcon = 'admin-stat-icon hidden sm:flex text-sm';
 @endphp
 
 <!-- PAGE INTRO -->
@@ -56,49 +59,60 @@
 @endif
 
 <!-- STAT CARDS -->
-<div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
+<div class="grid grid-cols-2 xl:grid-cols-5 gap-2.5 sm:gap-3 mb-5">
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Total Bookings</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Total Bookings</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $totalBookings }}</h3>
         </div>
 
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-white text-sm bg-gradient-to-br from-[#efd39a] to-[#a17b41] shadow-md shadow-[#a17b41]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-calendar-alt"></i>
         </div>
     </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Pending</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Pending</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $pendingCount ?? 0 }}</h3>
         </div>
 
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-white text-sm bg-gradient-to-br from-amber-300 to-[#d9961a] shadow-md shadow-[#d9961a]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-clock"></i>
         </div>
     </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Confirmed</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Confirmed</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $confirmedCount ?? 0 }}</h3>
         </div>
 
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-white text-sm bg-gradient-to-br from-emerald-300 to-[#17966e] shadow-md shadow-[#17966e]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-check-circle"></i>
         </div>
     </div>
 
-    <div class="surface min-w-0 p-3 sm:p-4 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide leading-tight muted">Cancelled</p>
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Cancelled</p>
             <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $cancelledCount ?? 0 }}</h3>
         </div>
 
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-white text-sm bg-gradient-to-br from-rose-300 to-[#d83d57] shadow-md shadow-[#d83d57]/30">
+        <div class="{{ $statCardIcon }}">
             <i class="fas fa-calendar-times"></i>
+        </div>
+    </div>
+
+    <div class="{{ $statCard }} flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+            <p class="{{ $statCardLabel }}">Completed</p>
+            <h3 class="text-lg sm:text-2xl font-extrabold mt-1">{{ $completedCount ?? 0 }}</h3>
+        </div>
+
+        <div class="{{ $statCardIcon }}">
+            <i class="fas fa-circle-check"></i>
         </div>
     </div>
 
@@ -156,6 +170,7 @@
                             ['pending', 'Pending', '#eab308'],
                             ['confirmed', 'Confirmed', '#16a34a'],
                             ['cancelled', 'Cancelled', '#ef4444'],
+                            ['completed', 'Completed', '#16a34a'],
                         ];
                     @endphp
 
@@ -260,6 +275,10 @@
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-500/10 text-green-600 whitespace-nowrap">
                                     <i class="fas fa-circle text-[5px] mr-1"></i> Confirmed
                                 </span>
+                            @elseif($status === 'completed')
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 whitespace-nowrap">
+                                    <i class="fas fa-circle text-[5px] mr-1"></i> Completed
+                                </span>
                             @elseif($status === 'cancelled')
                                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-500/10 text-red-500 whitespace-nowrap">
                                     <i class="fas fa-circle text-[5px] mr-1"></i> Cancelled
@@ -276,7 +295,7 @@
                             <div class="flex items-center justify-end gap-1.5">
 
                                 {{-- CONFIRM --}}
-                                @if($status !== 'confirmed')
+                                @if(!in_array($status, ['confirmed', 'completed'], true))
                                     <form action="{{ route('admin.reservations.update', $reservation->id) }}"
                                           method="POST"
                                           data-reservation-type="confirm"
@@ -303,8 +322,30 @@
                                     </form>
                                 @endif
 
+                                {{-- COMPLETE --}}
+                                @can('reservations.edit')
+                                @if($status === 'confirmed')
+                                    <form action="{{ route('admin.reservations.update-status', $reservation) }}"
+                                          method="POST"
+                                          data-reservation-type="complete"
+                                          data-reservation-name="{{ $reservation->name }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="completed">
+
+                                        <button type="button"
+                                                onclick="openReservationDialog(this.form)"
+                                                class="{{ $btn }} {{ $btnConfirm }}"
+                                                title="Mark completed"
+                                                aria-label="Mark {{ $reservation->name }} completed">
+                                            <i class="fas fa-circle-check"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                                @endcan
+
                                 {{-- CANCEL --}}
-                                @if($status !== 'cancelled')
+                                @if(!in_array($status, ['cancelled', 'completed'], true))
                                     <form action="{{ route('admin.reservations.update', $reservation->id) }}"
                                           method="POST"
                                           data-reservation-type="cancel"
@@ -408,7 +449,7 @@
 
 </div>
 
-<!-- SMALL SHARED DIALOG: CONFIRM / CANCEL / DELETE -->
+<!-- SMALL SHARED DIALOG: CONFIRM / COMPLETE / CANCEL / DELETE -->
 <div id="reservationDialogOverlay"
      class="fixed inset-0 z-[100] hidden place-items-center bg-[#09120e]/60 p-4 backdrop-blur-sm"
      aria-hidden="true"
@@ -474,6 +515,14 @@
             button: '<i class="fas fa-ban mr-1"></i> Yes, Cancel',
             iconClass: 'bg-slate-500/10 text-slate-600',
             actionClass: 'bg-gradient-to-br from-slate-400 to-slate-600 shadow-md shadow-slate-600/25'
+        },
+        complete: {
+            icon: 'fa-circle-check',
+            title: 'Complete booking?',
+            text: 'Mark the reservation for',
+            button: '<i class="fas fa-circle-check mr-1"></i> Yes, Complete',
+            iconClass: 'bg-emerald-500/10 text-emerald-600',
+            actionClass: 'bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-md shadow-emerald-600/25'
         },
         delete: {
             icon: 'fa-trash-alt',

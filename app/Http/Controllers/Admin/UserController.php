@@ -34,6 +34,21 @@ class UserController extends Controller
         return view('admin.users.create', compact('roles'));
     }
 
+    public function edit(Request $request, User $user): View
+    {
+        abort_if($user->is($request->user()), 403, 'You cannot change your own role.');
+        abort_if(
+            $user->hasRole('Super Admin') && ! $request->user()->hasRole('Super Admin'),
+            403,
+            'Only a Super Admin can edit a Super Admin account.'
+        );
+
+        $user->load('roles');
+        $roles = $this->assignableRoles($request);
+
+        return view('admin.users.edit', compact('user', 'roles'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $roles = $this->assignableRoles($request);
@@ -66,6 +81,46 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', 'User created successfully. A verification email has been sent.');
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, 'You cannot change your own role.');
+        abort_if(
+            $user->hasRole('Super Admin') && ! $request->user()->hasRole('Super Admin'),
+            403,
+            'Only a Super Admin can edit a Super Admin account.'
+        );
+
+        $roles = $this->assignableRoles($request);
+
+        $validated = $request->validate([
+            'role_id' => ['required', 'integer', Rule::in($roles->modelKeys())],
+        ]);
+
+        $role = $roles->firstWhere('id', (int) $validated['role_id']);
+
+        abort_if($role === null, 403, 'You cannot assign this role.');
+
+        DB::transaction(function () use ($user, $role): void {
+            $user->syncRoles($role);
+        });
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', 'User role updated successfully.');
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, 'You cannot delete your own account.');
+        abort_if($user->hasRole('Super Admin'), 403, 'Super Admin accounts cannot be deleted.');
+
+        $user->delete();
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', 'User deleted successfully.');
     }
 
     /**

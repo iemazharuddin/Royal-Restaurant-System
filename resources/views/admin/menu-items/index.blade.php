@@ -16,12 +16,13 @@
     $btnEdit   = 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/30 hover:shadow-orange-500/40 focus-visible:ring-amber-400';
     $btnDelete = 'bg-gradient-to-br from-rose-400 to-red-600 shadow-red-500/30 hover:shadow-red-500/40 focus-visible:ring-red-400';
 
-    // Black-blue 3D card style (same as dashboard)
-    $depth3d = 'shadow-[0_20px_30px_-12px_rgba(3,10,40,.85),inset_0_1px_0_rgba(255,255,255,.22),inset_0_-6px_10px_rgba(0,0,0,.45)] [transform:perspective(900px)_translateZ(0)] hover:[transform:perspective(900px)_rotateX(5deg)_rotateY(-5deg)_translateY(-6px)]';
+    $statCard = 'admin-stat-card';
+    $statCardLabel = 'admin-stat-label text-[10px] font-medium uppercase leading-tight tracking-wide sm:text-[11px]';
+    $statCardIcon = 'admin-stat-icon hidden sm:flex text-sm';
     $statCards = [
-        ['Total',     $totalItems,     'fa-utensils',      'from-[#2563eb] via-[#0c1d52] to-[#030614]'],
-        ['Available', $availableItems, 'fa-check-circle',  'from-[#0ea5e9] via-[#0a2150] to-[#030614]'],
-        ['Featured',  $featuredItems,  'fa-star',          'from-[#6366f1] via-[#14184d] to-[#030614]'],
+        ['Total',     $totalItems,     'fa-utensils'],
+        ['Available', $availableItems, 'fa-check-circle'],
+        ['Featured',  $featuredItems,  'fa-star'],
     ];
 @endphp
 
@@ -63,21 +64,18 @@
     </div>
 @endif
 
-<!-- STAT CARDS (black-blue 3D) -->
+<!-- STAT CARDS -->
 <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-5">
 
-    @foreach($statCards as [$label, $value, $icon, $gradient])
-        <div class="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br {{ $gradient }} p-3 text-white transition duration-300 {{ $depth3d }} sm:p-4">
-            <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-gradient-to-b from-white/15 to-transparent"></span>
-            <span class="pointer-events-none absolute -bottom-8 -right-6 h-24 w-24 rounded-full bg-blue-400/10 blur-sm"></span>
-
-            <div class="relative flex items-center justify-between gap-2">
+    @foreach($statCards as [$label, $value, $icon])
+        <div class="{{ $statCard }} hover:-translate-y-1">
+            <div class="relative flex w-full items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <p class="text-[10px] font-medium uppercase leading-tight tracking-wide text-blue-100/70 sm:text-[11px]">{{ $label }}</p>
+                    <p class="{{ $statCardLabel }}">{{ $label }}</p>
                     <h3 class="mt-1 text-lg font-extrabold sm:text-2xl">{{ $value }}</h3>
                 </div>
 
-                <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white/30 to-white/5 text-sm shadow-[0_6px_10px_rgba(0,0,0,.45),inset_0_1px_0_rgba(255,255,255,.4)] ring-1 ring-inset ring-white/20 sm:flex">
+                <span class="{{ $statCardIcon }}">
                     <i class="fas {{ $icon }}"></i>
                 </span>
             </div>

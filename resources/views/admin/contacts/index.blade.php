@@ -31,7 +31,7 @@
 
     <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
 
-        <div class="surface rounded-xl px-3 py-2">
+        <div class="surface flex h-9 items-center rounded-xl px-3">
             <span class="text-xs gold">
                 Total Messages: <strong>{{ $messages->total() }}</strong>
             </span>

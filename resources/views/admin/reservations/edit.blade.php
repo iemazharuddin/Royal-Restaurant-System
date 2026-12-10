@@ -384,6 +384,11 @@
                             {{ old('status', $reservation->status) == 'cancelled' ? 'selected' : '' }}>
                             Cancelled
                         </option>
+
+                        <option value="completed"
+                            {{ old('status', $reservation->status) == 'completed' ? 'selected' : '' }}>
+                            Completed
+                        </option>
                     </select>
 
                     @error('status')

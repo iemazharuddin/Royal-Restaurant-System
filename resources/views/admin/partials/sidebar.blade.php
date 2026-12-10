@@ -24,10 +24,16 @@
 
     $managementMenu = [
         ['admin.staff.index',        'admin.staff.*',          'fa-user-tie',       'Staff',            'staff',         'staff.view'],
-        ['admin.users.index',        'admin.users.*',          'fa-users-cog',      'Users',            'users',         'users.view'],
+        ['admin.users.index',        'admin.users.*',          'fa-users-cog',      'User Management',  'users',         'users.view'],
         ['admin.roles.index',        'admin.roles.*',          'fa-user-shield',    'Roles & Permissions', 'roles',      'roles.view'],
         ['admin.settings.index',     'admin.settings.*',       'fa-gear',           'Settings',         'settings',      'settings.view'],
     ];
+
+    $isRoleManager = $user?->hasAnyRole(['Admin', 'Super Admin']) ?? false;
+    $managementMenu = array_values(array_filter(
+        $managementMenu,
+        fn ($item) => $item[0] !== 'admin.roles.index' || $isRoleManager
+    ));
 
     // Hide menu items the user is not allowed to open, and empty sections.
     $filter = fn ($items) => array_values(array_filter($items, fn ($i) => $user?->can($i[5])));
