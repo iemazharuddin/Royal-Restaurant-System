@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -39,20 +44,48 @@ class RoleController extends Controller
                 'max:255',
                 'unique:roles,name',
             ],
+            'user_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::defaults()],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['exists:permissions,name'],
         ]);
 
-        $role = Role::create([
-            'name' => $validated['name'],
-            'guard_name' => 'web',
-        ]);
+        $role = DB::transaction(function () use ($validated): Role {
+            $role = Role::create([
+                'name' => $validated['name'],
+                'guard_name' => 'web',
+            ]);
 
-        $role->syncPermissions($validated['permissions'] ?? []);
+            $role->syncPermissions($validated['permissions'] ?? []);
+
+            $user = User::create([
+                'name' => $validated['user_name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+            ]);
+
+            $user->assignRole($role);
+            event(new Registered($user));
+
+            return $role;
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'role' => [
+                    'id' => $role->id,
+                    'name' => $role->name,
+                    'permissions' => [],
+                ],
+                'message' => 'Role and login account created successfully!',
+            ]);
+        }
 
         return redirect()
             ->route('admin.roles.index')
-            ->with('success', 'Role created successfully!');
+            ->with('success', 'Role and login account created successfully!');
     }
 
     /**

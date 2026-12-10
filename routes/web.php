@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Models\MenuItem;
+use App\Models\Order;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
@@ -22,9 +23,6 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Auth\GoogleController;
-use App\Http\Controllers\Auth\FirebaseAuthController;
-
 /*
 |--------------------------------------------------------------------------
 | Public Routes
@@ -37,7 +35,16 @@ Route::get('/', function () {
         ->latest()
         ->get();
 
-    return view('welcome', compact('menuItems'));
+    $orderReceipt = null;
+    $receiptToken = session('order_receipt_token');
+
+    if (is_string($receiptToken)) {
+        $orderReceipt = Order::query()
+            ->where('receipt_token', $receiptToken)
+            ->first();
+    }
+
+    return view('welcome', compact('menuItems', 'orderReceipt'));
 })->name('home');
 
 Route::get('/contact', [ContactController::class, 'create'])
@@ -64,16 +71,6 @@ Route::get('/orders/receipt/{receiptToken}', [OrderController::class, 'publicRec
 Route::post('/feedback', [ReviewController::class, 'store'])
     ->name('feedback.store');
 
-Route::get('/auth/google', [GoogleController::class, 'redirect'])
-    ->name('google.login');
-
-Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
-    ->name('google.callback');
-
-Route::post('/auth/firebase', [FirebaseAuthController::class, 'login'])
-    ->middleware('throttle:10,1')
-    ->name('firebase.login');
-
 
 /*
 |--------------------------------------------------------------------------
@@ -82,7 +79,7 @@ Route::post('/auth/firebase', [FirebaseAuthController::class, 'login'])
 */
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified', 'can:dashboard.view'])
+    ->middleware(['auth', 'can:dashboard.view'])
     ->name('dashboard');
 
 

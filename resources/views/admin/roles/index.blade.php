@@ -70,7 +70,7 @@
 </div>
 
 {{-- Roles table --}}
-<div class="mx-auto mb-4 w-full max-w-[820px]">
+<div class="mb-4 w-full">
     <div class="surface overflow-hidden rounded-2xl">
         <div class="flex items-center justify-between gap-3 border-b border-[var(--border)] px-3.5 py-3 sm:px-4">
             <div>
@@ -257,12 +257,29 @@
 <div id="addRoleModal" data-show="false" aria-hidden="true"
      class="group fixed inset-0 z-[150] grid place-items-center p-4 bg-[rgba(10,16,13,.5)] transition duration-200 opacity-0 invisible data-[show=true]:opacity-100 data-[show=true]:visible">
     <div role="dialog" aria-modal="true" aria-labelledby="addRoleTitle"
-         class="w-[min(400px,100%)] p-[18px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-[0_24px_60px_rgba(0,0,0,.25)] transition duration-200 translate-y-2.5 group-data-[show=true]:translate-y-0">
+         class="w-[min(440px,100%)] p-[18px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-[0_24px_60px_rgba(0,0,0,.25)] transition duration-200 translate-y-2.5 group-data-[show=true]:translate-y-0">
         <h3 id="addRoleTitle" class="font-bold text-sm">Add Role</h3>
-        <p class="text-[10px] muted mt-0.5 mb-3">Create a new role. You can set its permissions after saving.</p>
+        <p class="text-[10px] muted mt-0.5 mb-3">Create a role and a login account for it.</p>
 
         <label for="newRoleName" class="text-[10px] muted font-bold uppercase block mb-1.5">Role name</label>
         <input type="text" id="newRoleName" maxlength="50" placeholder="e.g. Cashier" autocomplete="off" class="{{ $field }}">
+
+        <label for="newUserName" class="mt-3 text-[10px] muted font-bold uppercase block mb-1.5">Name</label>
+        <input type="text" id="newUserName" maxlength="255" placeholder="Full name" autocomplete="name" class="{{ $field }}">
+
+        <label for="newUserEmail" class="mt-3 text-[10px] muted font-bold uppercase block mb-1.5">Email</label>
+        <input type="email" id="newUserEmail" maxlength="255" placeholder="user@example.com" autocomplete="email" class="{{ $field }}">
+
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+                <label for="newUserPassword" class="text-[10px] muted font-bold uppercase block mb-1.5">Password</label>
+                <input type="password" id="newUserPassword" placeholder="Password" autocomplete="new-password" class="{{ $field }}">
+            </div>
+            <div>
+                <label for="newUserPasswordConfirmation" class="text-[10px] muted font-bold uppercase block mb-1.5">Confirm password</label>
+                <input type="password" id="newUserPasswordConfirmation" placeholder="Confirm" autocomplete="new-password" class="{{ $field }}">
+            </div>
+        </div>
         <p id="newRoleError" class="mt-1.5 min-h-[14px] text-[10px] text-[#dc3545]"></p>
 
         <div class="flex items-center justify-end gap-2 mt-3">
@@ -518,6 +535,10 @@
     /* ===== Add role ===== */
     const addModal = $('addRoleModal');
     const newRoleName = $('newRoleName');
+    const newUserName = $('newUserName');
+    const newUserEmail = $('newUserEmail');
+    const newUserPassword = $('newUserPassword');
+    const newUserPasswordConfirmation = $('newUserPasswordConfirmation');
     const newRoleError = $('newRoleError');
     const saveAddRole = $('saveAddRole');
 
@@ -528,6 +549,10 @@
 
         if (show) {
             newRoleName.value = '';
+            newUserName.value = '';
+            newUserEmail.value = '';
+            newUserPassword.value = '';
+            newUserPasswordConfirmation.value = '';
             newRoleError.textContent = '';
             setTimeout(() => newRoleName.focus(), 60);
         }
@@ -552,8 +577,19 @@
         if (isAdding) return;
 
         const name = newRoleName.value.trim();
+        const userName = newUserName.value.trim();
+        const email = newUserEmail.value.trim().toLowerCase();
+        const password = newUserPassword.value;
+        const passwordConfirmation = newUserPasswordConfirmation.value;
+        const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         const error = !name ? 'Role name is required.'
             : roles.some(r => r.name.toLowerCase() === name.toLowerCase()) ? 'This role already exists.'
+            : !userName ? 'Name is required.'
+            : !email ? 'Email is required.'
+            : !emailIsValid ? 'Enter a valid email address.'
+            : !password ? 'Password is required.'
+            : password.length < 8 ? 'Password must be at least 8 characters.'
+            : password !== passwordConfirmation ? 'Passwords do not match.'
             : !addRoleUrl ? 'Route admin.roles.store is not defined.'
             : !csrf ? 'CSRF token missing. Check your admin layout.'
             : '';
@@ -568,11 +604,17 @@
         saveAddRole.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Adding...';
 
         try {
-            await request(addRoleUrl, 'POST', { name });
+            const data = await request(addRoleUrl, 'POST', {
+                name,
+                user_name: userName,
+                email,
+                password,
+                password_confirmation: passwordConfirmation,
+            });
 
             isAdding = false;
             setModal(false);
-            notify('Role "' + name + '" added successfully.');
+            notify(data.message || 'Role "' + name + '" and login account added successfully.');
 
             // Reload so the new role appears in the dropdown and cards
             setTimeout(() => window.location.reload(), 900);

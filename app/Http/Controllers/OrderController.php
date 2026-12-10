@@ -258,7 +258,8 @@ class OrderController extends AdminResourceController
         });
 
         return redirect()
-            ->route('orders.receipt', $order->receipt_token)
+            ->route('home')
+            ->with('order_receipt_token', $order->receipt_token)
             ->with('success', 'Your order has been placed successfully. It will be confirmed by the restaurant shortly.');
     }
 

@@ -109,18 +109,35 @@
         </div>
     </header>
 
+    @if($orderReceipt)
+        <section id="orderNotification" class="fixed left-1/2 top-[88px] z-[1100] w-[calc(100%-24px)] max-w-[390px] -translate-x-1/2 rounded-2xl border border-emerald-100 bg-white/95 p-3.5 shadow-[0_16px_45px_rgba(17,28,24,.2)] backdrop-blur-md transition duration-300 sm:top-[104px] sm:p-4" role="status" aria-live="polite">
+            <div class="flex items-center gap-3">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                    <i class="fas fa-check" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-sm font-bold text-dark">Order placed successfully</h2>
+                    <p class="mt-0.5 truncate text-xs text-[#68736a]">Order {{ $orderReceipt->order_number }} · {{ $orderReceipt->status === 'pending' ? 'Awaiting confirmation' : ucfirst($orderReceipt->status) }}</p>
+                </div>
+                <a href="{{ route('orders.receipt', $orderReceipt->receipt_token) }}" aria-label="View order receipt" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-dark text-xs text-gold-light transition hover:bg-[#26372e]">
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+    @endif
+
     {{-- HERO --}}
-    <section id="home" class="relative isolate flex h-[100svh] min-h-[520px] items-start overflow-hidden pb-[80px] pt-[92px] text-white md:items-center md:pt-[104px]">
+    <section id="home" class="relative isolate flex h-[100svh] min-h-[520px] items-start overflow-hidden pb-[80px] pt-[150px] text-center text-white md:items-center md:pt-[104px] md:text-left">
         <video id="royalHeroVideo" class="absolute inset-0 z-0 h-full w-full object-cover max-sm:object-center" autoplay muted loop playsinline preload="metadata" aria-label="Royal Restaurant cinematic background video">
             <source src="{{ asset('videos/royal-restaurant.mp4') }}" type="video/mp4">
         </video>
         <div class="absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(9,18,14,.82),rgba(9,18,14,.35)_65%,rgba(9,18,14,.2)),linear-gradient(0deg,rgba(8,16,12,.62),transparent_65%)]"></div>
         <div class="relative z-10 mx-auto w-[90%] max-w-[1200px]">
-            <div class="max-w-[790px]">
+            <div class="mx-auto max-w-[790px] sm:mx-0">
                 <p class="mb-3 text-[9px] font-semibold uppercase tracking-[3px] text-gold-light sm:mb-6 sm:text-xs sm:tracking-[5px]"> Welcome to Royal Restaurant</p>
                 <h1 class="mb-3 font-serif text-[34px] font-medium leading-[1.12] sm:mb-6 sm:text-[clamp(38px,min(5vw,9vh),68px)] sm:leading-[1.08]"> Taste the Art<span class="block italic text-gold-light transition-colors duration-300 hover:text-gold">of Fine Dining.</span></h1>
                 <p class="mb-4 max-w-[560px] text-[12px] leading-[1.8] text-white/80 sm:mb-7 sm:text-[14px] sm:leading-[1.8] lg:text-[15px]"> Discover exceptional flavours, elegant surroundings and warm hospitality. Every visit to Royal Restaurant is an invitation to create a beautiful memory.</p>
-                <div class="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <div class="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:text-left">
                     <a href="{{ route('reservation.create') }}" class="{{ $goldBtn }}">Reserve Your Table <i class="fas fa-arrow-right"></i></a>
                     <a href="#menu" class="{{ $outlineBtn }}">Discover Our Menu<i class="fas fa-angle-right"></i></a>
                 </div>
@@ -572,18 +589,26 @@
         </div>
     </div>
 
-    <a href="https://wa.me/923005371521?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20make%20a%20reservation." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" class="fixed bottom-[78px] right-[14px] z-[99999] overflow-hidden rounded-full sm:bottom-[86px] sm:right-[22px]">
-        <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-40"></span>
-        <span class="relative grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-[26px] text-white shadow-[0_8px_25px_rgba(37,211,102,.45)] transition duration-300 hover:scale-110 sm:h-[54px] sm:w-[54px]"><i class="fab fa-whatsapp"></i></span>
+    <a href="https://wa.me/923005371521?text=Assalam%20o%20Alaikum%2C%20I%20would%20like%20to%20make%20a%20reservation." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" class="group fixed bottom-[132px] right-[12px] z-[99999] overflow-hidden rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#25D366] sm:bottom-[86px] sm:right-[22px]">
+        <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-40 transition-opacity duration-300 group-hover:opacity-70"></span>
+        <span class="relative grid h-11 w-11 place-items-center rounded-full bg-[#25D366] text-[23px] text-white shadow-[0_8px_25px_rgba(37,211,102,.45)] transition duration-300 group-hover:scale-110 group-hover:bg-[#20b85a] group-hover:shadow-[0_10px_30px_rgba(37,211,102,.7)] group-active:scale-95 sm:h-[54px] sm:w-[54px] sm:text-[26px]"><i class="fab fa-whatsapp"></i></span>
     </a>
     <audio id="royalMusic" loop preload="auto"><source src="{{ asset('videos/royal-restaurant-music.mp3') }}" type="audio/mpeg"></audio>
     <button id="musicToggle" type="button" data-playing="false" aria-label="Play background music" title="Play background music"
-            class="fixed bottom-[14px] right-[14px] z-[99999] flex cursor-pointer items-center gap-2.5 border border-gold-light bg-gold px-[15px] py-3 text-[10px] font-bold uppercase tracking-[1px] text-dark shadow-[0_8px_25px_rgba(0,0,0,.25)] transition-all duration-300 hover:-translate-y-[3px] hover:bg-gold-light sm:bottom-[22px] sm:right-[22px] sm:px-[19px] sm:py-[13px] sm:text-[11px] data-[playing=true]:bg-dark data-[playing=true]:text-gold-light">
+            class="fixed bottom-[78px] right-[12px] z-[99999] flex cursor-pointer items-center gap-2 border border-gold-light bg-gold px-3 py-2.5 text-[9px] font-bold uppercase tracking-[1px] text-dark shadow-[0_8px_25px_rgba(0,0,0,.25)] transition-all duration-300 hover:-translate-y-[3px] hover:bg-gold-light sm:bottom-[22px] sm:right-[22px] sm:px-[19px] sm:py-[13px] sm:text-[11px] data-[playing=true]:bg-dark data-[playing=true]:text-gold-light">
         <i id="musicIcon" class="fas fa-music"></i><span id="musicText">Play Music</span>
     </button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+    const orderNotification = document.getElementById('orderNotification');
+    if (orderNotification) {
+        window.setTimeout(() => {
+            orderNotification.classList.add('pointer-events-none', '-translate-y-2', 'opacity-0');
+            window.setTimeout(() => orderNotification.remove(), 300);
+        }, 5000);
+    }
+
     const navbar = document.getElementById('navbar');
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');

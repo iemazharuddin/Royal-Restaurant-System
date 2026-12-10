@@ -61,6 +61,8 @@ class UserControllerTest extends TestCase
         ]);
 
         $response->assertForbidden();
+        $response->assertSee('Access restricted');
+        $response->assertSee('You do not have permission to perform this action.');
         $this->assertDatabaseMissing('users', ['email' => 'blocked@example.com']);
     }
 

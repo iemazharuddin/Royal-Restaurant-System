@@ -42,13 +42,19 @@ class OrderReceiptTest extends TestCase
         ]);
 
         $order = Order::query()->firstOrFail();
-        $checkout->assertRedirect(route('orders.receipt', $order->receipt_token));
+        $checkout->assertRedirect(route('home'))
+            ->assertSessionHas('order_receipt_token', $order->receipt_token);
         $this->assertSame(64, strlen($order->receipt_token));
         $this->assertDatabaseHas('orders', [
             'id' => $order->id,
             'status' => 'pending',
             'total' => '400.00',
         ]);
+
+        $home = $this->get(route('home'));
+        $home->assertOk()
+            ->assertSee($order->order_number)
+            ->assertSee(route('orders.receipt', $order->receipt_token), false);
 
         $pendingReceipt = $this->get(route('orders.receipt', $order->receipt_token));
         $pendingReceipt->assertOk()
